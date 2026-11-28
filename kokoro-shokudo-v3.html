@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>こころ食堂 — Kokoro Shokudo Pixel RPG v3</title>
+<style>
+  :root {
+    --bg-dark: #161118;
+    --bg-wood: #2d2018;
+    --bg-paper: #fbf6ee;
+    --bg-paper-2: #f2e6d4;
+    --ink: #241b16;
+    --ink-muted: #6e5b4e;
+    --accent-red: #c0392b;
+    --accent-red-dark: #96281b;
+    --accent-gold: #e0a838;
+    --accent-green: #2e7d52;
+    --accent-blue: #2e5fa1;
+    --rpg-border: #3a5c9e;
+    --rpg-bg: #f8fbff;
+    --border-warm: #d9c5a9;
+    --radius: 12px;
+    --font-main: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Sarabun', 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg-dark);
+    color: var(--ink);
+    font-family: var(--font-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .pixelated { image-rendering: pixelated; image-rendering: crisp-edges; }
+
+  .app-shell {
+    max-width: 1060px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-paper);
+    box-shadow: 0 0 40px rgba(0,0,0,0.65);
+  }
+
+  .top-bar {
+    background: linear-gradient(180deg, #251914 0%, #38251c 100%);
+    color: #fdf6e9;
+    padding: 9px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 4px solid var(--accent-red);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.1rem; }
+  .brand-badge {
+    background: var(--accent-red); color: #fff; padding: 3px 8px;
+    border-radius: 6px; font-size: 0.9rem; border: 2px solid #f7c873;
+  }
+
+  .hud-stats { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .stat-pill {
+    background: #1b2436; border: 2px solid #5f82c4; padding: 3px 10px;
+    border-radius: 6px; font-size: 0.82rem; font-weight: 700; color: #fff;
+    display: flex; align-items: center; gap: 5px; white-space: nowrap;
+  }
+  .lang-switch {
+    background: var(--accent-gold); color: #1f1712; border: 2px solid #fff3cf;
+    padding: 5px 11px; border-radius: 8px; font-weight: 800; font-size: 0.8rem; cursor: pointer;
+  }
+
+  .nav-bar {
+    display: flex; overflow-x: auto; background: #2c1e16; padding: 6px 10px; gap: 6px;
+    scrollbar-width: none;
+  }
+  .nav-bar::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    background: transparent; color: #e6d5c3; border: 2px solid transparent;
+    padding: 7px 12px; border-radius: 8px; font-size: 0.86rem; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .nav-btn.active { background: var(--bg-paper); color: var(--accent-red-dark); border-color: var(--accent-gold); }
+
+  .main-view { flex: 1; padding: 14px; background: radial-gradient(circle at top right, #fffaf2, var(--bg-paper)); }
+
+  .card {
+    background: #fff; border: 2px solid var(--border-warm); border-radius: var(--radius);
+    padding: 15px; margin-bottom: 14px; box-shadow: 0 3px 10px rgba(45,32,24,0.07);
+  }
+  .card-warm { background: var(--bg-paper-2); }
+  .card-title {
+    margin: 0 0 10px 0; font-size: 1.08rem; font-weight: 800; color: var(--ink);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .grid-kana { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; max-width: 520px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 15px; border-radius: 9px; border: none; font-family: inherit;
+    font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: transform 0.08s;
+    background: #e9dfd1; color: var(--ink);
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--accent-red); color: #fff; }
+  .btn-success { background: var(--accent-green); color: #fff; }
+  .btn-gold { background: var(--accent-gold); color: #1f1712; }
+  .btn-blue { background: var(--accent-blue); color: #fff; }
+  .btn-outline { background: #fff; border: 2px solid var(--border-warm); color: var(--ink); }
+  .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 7px; }
+  .btn-block { width: 100%; }
+
+  .tag {
+    display: inline-block; padding: 2px 8px; border-radius: 10px;
+    font-size: 0.74rem; font-weight: 700; background: #efe3d0; color: #5a4232;
+  }
+  .tag-red { background: #fdecea; color: var(--accent-red-dark); }
+  .tag-green { background: #e6f5ec; color: var(--accent-green); }
+  .tag-blue { background: #e8f1fa; color: var(--accent-blue); }
+  .tag-gold { background: #fcf3db; color: #8c5e08; }
+
+  .progress-wrap { background: #e7dbc9; border-radius: 10px; height: 10px; overflow: hidden; width: 100%; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-gold), var(--accent-red)); transition: width 0.3s ease; }
+
+  /* 16-bit Pixel Stage */
+  .pixel-stage-wrap {
+    background: #1a1215; border: 4px solid #4a3525; border-radius: 12px;
+    overflow: hidden; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
+  #restaurantCanvas { width: 100%; height: auto; display: block; aspect-ratio: 16 / 9; background: #231814; }
+
+  /* Classic 16-bit RPG Dialogue Box */
+  .rpg-dialogue-box {
+    background: var(--rpg-bg); border: 4px solid var(--rpg-border);
+    box-shadow: inset 0 0 0 3px #ffffff, 0 5px 14px rgba(15, 25, 50, 0.25);
+    border-radius: 10px; padding: 12px; display: flex; gap: 12px; align-items: center; margin-bottom: 14px;
+  }
+  .rpg-portrait-frame {
+    width: 78px; height: 78px; border: 3px solid var(--rpg-border); background: #dbe8ff;
+    border-radius: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .rpg-nameplate {
+    display: inline-block; background: #2a4780; color: #fff; padding: 2px 10px;
+    border-radius: 6px; font-size: 0.82rem; font-weight: 800; margin-bottom: 6px;
+  }
+  .jp-dialogue { font-size: 1.25rem; font-weight: 800; color: #121722; line-height: 1.45; }
+
+  /* Reading Helper Pill Box (Kana + Romaji ONLY, no translation!) */
+  .reading-box {
+    background: #edf4ff; border: 1px dashed #7aa0db; border-radius: 8px;
+    padding: 6px 10px; margin-top: 6px; font-size: 0.86rem; color: #1f3b6e;
+  }
+  .reading-box .r-kana { font-weight: 700; display: block; }
+  .reading-box .r-romaji { font-size: 0.78rem; color: #4a628a; display: block; }
+
+  /* THE END Banner */
+  .ending-banner {
+    background: linear-gradient(180deg, #251a14 0%, #3d281c 100%);
+    border: 4px solid var(--accent-gold); border-radius: 14px; padding: 18px;
+    color: #fff; text-align: center; margin-bottom: 16px; box-shadow: 0 8px 28px rgba(0,0,0,0.35);
+  }
+  .ending-title {
+    font-size: 2.1rem; font-weight: 900; letter-spacing: 3px; color: #fff;
+    text-shadow: 3px 3px 0 #1f140e, -2px -2px 0 #c0392b; margin: 0 0 8px 0;
+  }
+  .ending-cast { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin: 12px 0; }
+  .ending-char-card {
+    background: rgba(255,255,255,0.1); border: 2px solid rgba(224,168,56,0.6);
+    border-radius: 10px; padding: 8px 12px; text-align: center;
+  }
+
+  /* Daily Writing Gate Tabs */
+  .gate-tabs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .gate-tab {
+    border: 2px solid var(--border-warm); background: #fff; border-radius: 10px;
+    padding: 8px 14px; cursor: pointer; text-align: center; min-width: 96px;
+    transition: all 0.15s;
+  }
+  .gate-tab.active { border-color: var(--accent-red); background: #fff5f3; box-shadow: 0 0 0 3px rgba(192,57,43,0.15); }
+  .gate-tab.passed { border-color: var(--accent-green); background: #eaf7ef; }
+  .gate-char-big { font-size: 1.7rem; font-weight: 900; display: block; line-height: 1.1; }
+  .gate-type-lbl { font-size: 0.72rem; color: var(--ink-muted); font-weight: 700; }
+
+  /* Food Menu Grid */
+  .food-card {
+    border: 2px solid var(--border-warm); border-radius: 10px; padding: 9px;
+    background: #fff; cursor: pointer; transition: all 0.12s;
+    display: flex; flex-direction: column; align-items: center; text-align: center; position: relative;
+  }
+  .food-card:hover { border-color: var(--accent-gold); }
+  .food-card.selected { border-color: var(--accent-red); background: #fff5f3; box-shadow: 0 0 0 3px rgba(192,57,43,0.18); }
+  .food-emoji { font-size: 2rem; margin-bottom: 3px; }
+  .food-qty-badge {
+    position: absolute; top: 5px; right: 5px; background: var(--accent-red); color: #fff;
+    width: 22px; height: 22px; border-radius: 50%; font-size: 0.78rem; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Handwriting Canvas */
+  .canvas-container {
+    position: relative; width: 260px; height: 260px; margin: 0 auto;
+    border: 3px solid #6b4c35; border-radius: 12px; background: #fffdf9;
+    touch-action: none; overflow: hidden;
+  }
+  .canvas-container canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+  .kana-cell {
+    background: #fff; border: 1px solid var(--border-warm); border-radius: 8px;
+    padding: 7px 4px; text-align: center; cursor: pointer;
+  }
+  .kana-cell.mastered { background: #eaf7ef; border-color: #7cc49b; }
+  .kana-cell.active { border: 2px solid var(--accent-red); background: #fdecea; }
+  .kana-char { font-size: 1.5rem; font-weight: 800; display: block; }
+  .kana-romaji { font-size: 0.7rem; color: var(--ink-muted); }
+
+  .vkb-wrap { display: flex; flex-wrap: wrap; gap: 5px; background: #f5ecdf; padding: 8px; border-radius: 8px; margin-top: 8px; }
+  .vkb-key { background: #fff; border: 1px solid #d4bfa4; border-radius: 6px; padding: 6px 10px; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+
+  .input-box {
+    width: 100%; padding: 10px 12px; border: 2px solid var(--border-warm);
+    border-radius: 9px; font-size: 1rem; font-family: inherit; background: #fff;
+  }
+
+  .feedback-box { padding: 11px 13px; border-radius: 9px; margin-top: 10px; font-size: 0.9rem; line-height: 1.5; }
+  .fb-ok { background: #e8f6ee; border-left: 4px solid var(--accent-green); color: #1b4d32; }
+  .fb-err { background: #fdeeee; border-left: 4px solid var(--accent-red); color: #7a1f16; }
+  .fb-info { background: #eef4fb; border-left: 4px solid var(--accent-blue); color: #1c3d5a; }
+
+  .vocab-locked {
+    background: #f5f0e8; border: 1px dashed #cbb89d; border-radius: 8px;
+    padding: 10px; color: #8c7b6c; display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #1b2436; color: #fff; border: 2px solid var(--accent-gold);
+    padding: 9px 18px; border-radius: 20px; font-weight: 700; font-size: 0.88rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 999; opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  }
+  .toast.show { opacity: 1; }
+
+  .hero-center { max-width: 720px; margin: 18px auto; text-align: center; }
+  .hero-title { font-size: 2rem; margin: 6px 0; color: var(--accent-red-dark); }
+
+  @media (max-width: 640px) {
+    .main-view { padding: 10px; }
+    .rpg-dialogue-box { flex-direction: column; text-align: center; }
+    .jp-dialogue { font-size: 1.12rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <header class="top-bar">
+    <div class="brand">
+      <span class="brand-badge">心</span>
+      <span>こころ食堂</span>
+    </div>
+    <div class="hud-stats" id="hudStats" style="display:none;">
+      <span class="stat-pill" id="hudDay">DAY 1</span>
+      <span class="stat-pill" id="hudMoney">¥3,000</span>
+      <span class="stat-pill" id="hudRep">★ 0</span>
+      <span class="stat-pill" id="hudLevel">ZERO</span>
+    </div>
+    <button class="lang-switch" onclick="App.toggleLang()">🇹🇭 ไทย / EN</button>
+  </header>
+
+  <nav class="nav-bar" id="navBar" style="display:none;"></nav>
+  <main class="main-view" id="mainView"></main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==========================================================================
+   1. 16-BIT PIXEL ART SPRITE ENGINE (3 MAIN COMPANIONS + 8 RANDOM CUSTOMERS)
+   ========================================================================== */
+const PIXEL_CHARS = {
+  sakura: { id: 'sakura', role: 'staff', name: '桜 (Sakura)', hair: '#f7a8d4', hair2: '#ffe3f3', eyeL: '#5678c9', eyeR: '#5678c9', skin: '#ffe3d3', outfit: '#1c63d6', outfit2: '#ffffff', accessory: 'tiara', hairStyle: 'long' },
+  kurumi: { id: 'kurumi', role: 'staff', name: '狂三 (Kurumi)', hair: '#1e1b24', hair2: '#332e3d', eyeL: '#d91e36', eyeR: '#f2b705', skin: '#fff0e6', outfit: '#211820', outfit2: '#c92a2a', accessory: 'maid_ribbon', hairStyle: 'twintails' },
+  elena:  { id: 'elena',  role: 'staff', name: 'エレナ (Elena)', hair: '#f2ca6b', hair2: '#ffe49e', eyeL: '#47b85d', eyeR: '#47b85d', skin: '#fad6be', outfit: '#4d352a', outfit2: '#2d6e4e', accessory: 'hoops', hairStyle: 'long_straight' },
+
+  kuroe:   { id: 'kuroe',   role: 'customer', name: '黒江 (Kuroe)',   style_th: 'นักเรียนสาวโบว์แดงผู้เงียบขรึม', style_en: 'Cool Sailor-Uniform Student', fav: 'ramen',    bio_th: 'ชอบมานั่งบาร์คนเดียวและสั่งราเมงร้อนๆ', bio_en: 'Likes sitting at the counter for hot ramen.', hair: '#161a26', hair2: '#29334d', eyeL: '#446df6', eyeR: '#446df6', skin: '#ffece5', outfit: '#1c2538', outfit2: '#d92638', accessory: 'red_ribbon', hairStyle: 'long' },
+  reze:    { id: 'reze',    role: 'customer', name: 'レゼ (Reze)',    style_th: 'สาวขี้เล่นสายคาเฟ่', style_en: 'Playful Cafe Regular', fav: 'onigiri',  bio_th: 'ชอบแวะมาถ่ายรูปเซลฟี่และสั่งเมนูเบาๆ ทาน', bio_en: 'Loves snapping selfies and light bites.', hair: '#5c2c47', hair2: '#7a3f5f', eyeL: '#4ec45a', eyeR: '#4ec45a', skin: '#ffe5d4', outfit: '#f4f4f6', outfit2: '#232026', accessory: 'choker', hairStyle: 'bun' },
+  mio:     { id: 'mio',     role: 'customer', name: '澪 (Mio)',       style_th: 'พี่สาวแว่นสายอ่านหนังสือ', style_en: 'Bookish Glasses Regular', fav: 'miso',     bio_th: 'มักพกหนังสือมานั่งอ่านเงียบๆ พร้อมซุปอุ่นๆ', bio_en: 'Quietly reads with warm soup.', hair: '#222230', hair2: '#3f3f59', eyeL: '#2a2e2c', eyeR: '#2a2e2c', skin: '#ffebe6', outfit: '#bdb8bd', outfit2: '#8a828a', accessory: 'glasses', hairStyle: 'long_straight' },
+  lin:     { id: 'lin',     role: 'customer', name: 'リン (Lin)',     style_th: 'นักประดิษฐ์สาวสายลุย', style_en: 'Energetic Inventor', fav: 'curry',    bio_th: 'พกแว่นกันลมติดหัวเสมอ ชอบอาหารจานใหญ่ให้พลังงานสูง', bio_en: 'Wears goggles; loves hearty dishes.', hair: '#1c1d24', hair2: '#e8ebf2', eyeL: '#d9483b', eyeR: '#d9483b', skin: '#ffe6d8', outfit: '#f2a71b', outfit2: '#d94a26', accessory: 'goggles', hairStyle: 'spiky_tails' },
+  marin:   { id: 'marin',   role: 'customer', name: 'マリン (Marin)', style_th: 'นักท่องเที่ยวสาวสายซัมเมอร์', style_en: 'Summer Beach Tourist', fav: 'takoyaki', bio_th: 'ร่าเริงสดใส ชอบลองอาหารสตรีทฟู้ดญี่ปุ่น', bio_en: 'Cheerful tourist who loves street food.', hair: '#4be0b8', hair2: '#94f7dc', eyeL: '#e0537a', eyeR: '#e0537a', skin: '#ffe6d6', outfit: '#f05469', outfit2: '#7cf0cf', accessory: 'sunhat', hairStyle: 'medium' },
+  kaede:   { id: 'kaede',   role: 'customer', name: '楓 (Kaede)',     style_th: 'คุณหนูกิโมโนลายดอกไม้', style_en: 'Elegant Kimono Guest', fav: 'sushi',    bio_th: 'ชื่นชอบอาหารญี่ปุ่นดั้งเดิมและบรรยากาศอบอุ่น', bio_en: 'Admires traditional dishes.', hair: '#1b191d', hair2: '#36323a', eyeL: '#b83b4a', eyeR: '#b83b4a', skin: '#ffebe0', outfit: '#f7f5f2', outfit2: '#c92a2a', accessory: 'flower_pin', hairStyle: 'long' },
+  sora:    { id: 'sora',    role: 'customer', name: 'ソラ (Sora)',    style_th: 'นักสู้สาวหางม้าสูง', style_en: 'Athletic Ponytail Regular', fav: 'udon',     bio_th: 'แวะมาเติมพลังหลังซ้อมเสมอ ชอบเมนูเส้นร้อนๆ', bio_en: 'Refuels after training with hot noodles.', hair: '#784c35', hair2: '#a66f50', eyeL: '#3d99b8', eyeR: '#3d99b8', skin: '#ffe3d1', outfit: '#22242e', outfit2: '#f0c430', accessory: 'ponytail_gold', hairStyle: 'ponytail' },
+  chiraha: { id: 'chiraha', role: 'customer', name: 'チリハ (Chiraha)', style_th: 'มิโกะจิ้งจอกผู้ลึกลับ', style_en: 'Mystic Fox-Ear Guest', fav: 'tempura',  bio_th: 'ลูกค้าพิเศษหูจิ้งจอก ชื่นชอบของทอดกรอบๆ และอาหารตามฤดูกาล', bio_en: 'Special fox-eared visitor.', hair: '#dcd4f7', hair2: '#f5f2ff', eyeL: '#e03e52', eyeR: '#e03e52', skin: '#fff0eb', outfit: '#c92638', outfit2: '#ffffff', accessory: 'fox_ears', hairStyle: 'long' }
+};
+
+const CUSTOMER_IDS = ['kuroe','reze','mio','lin','marin','kaede','sora','chiraha'];
+const STAFF_IDS = ['sakura','kurumi','elena'];
+
+const PixelArt = {
+  cache: {},
+  drawChar(ctx, charId, ox, oy, s = 2, wave = false) {
+    const c = PIXEL_CHARS[charId] || PIXEL_CHARS.kuroe;
+    const p = (x, y, w, h, col) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(Math.round(ox + x * s), Math.round(oy + y * s), Math.round(w * s), Math.round(h * s));
+    };
+    p(6, 22, 12, 2, 'rgba(0,0,0,0.28)');
+    if (c.hairStyle === 'long' || c.hairStyle === 'long_straight') { p(4,5,16,14,c.hair); p(5,6,14,11,c.hair2); }
+    else if (c.hairStyle === 'twintails') { p(2,7,4,12,c.hair); p(18,7,4,12,c.hair); p(3,8,2,9,c.hair2); p(19,8,2,9,c.hair2); p(5,4,14,10,c.hair); }
+    else if (c.hairStyle === 'bun') { p(6,4,12,9,c.hair); p(4,9,3,4,c.hair); }
+    else if (c.hairStyle === 'ponytail') { p(16,4,5,11,c.hair); p(17,5,3,8,c.hair2); p(6,4,12,9,c.hair); }
+    else if (c.hairStyle === 'spiky_tails') { p(2,10,4,4,c.hair); p(18,10,4,4,c.hair); p(5,4,14,10,c.hair); p(9,4,6,4,c.hair2); }
+    else { p(5,5,14,11,c.hair); }
+
+    if (c.accessory === 'fox_ears') { p(5,1,4,5,'#fff'); p(6,2,2,3,'#f7b2c4'); p(15,1,4,5,'#fff'); p(16,2,2,3,'#f7b2c4'); }
+    else if (c.accessory === 'sunhat') { p(3,3,18,3,'#f56e87'); p(6,1,12,3,'#ff8aa0'); p(8,2,3,2,'#2d2226'); p(13,2,3,2,'#2d2226'); }
+    else if (c.accessory === 'tiara') { p(8,2,8,2,'#4ea3ff'); p(11,1,2,2,'#bfe2ff'); }
+    else if (c.accessory === 'maid_ribbon') { p(6,3,12,2,'#453e4a'); p(7,2,10,1,'#635a6b'); p(3,8,2,3,'#d91e36'); p(19,8,2,3,'#d91e36'); }
+    else if (c.accessory === 'goggles') { p(7,3,4,2,'#f59e0b'); p(13,3,4,2,'#f59e0b'); p(8,3,2,2,'#262626'); p(14,3,2,2,'#262626'); }
+    else if (c.accessory === 'red_ribbon') { p(4,7,2,4,'#e02838'); }
+    else if (c.accessory === 'flower_pin') { p(6,4,3,3,'#e02838'); p(7,5,1,1,'#ffd43b'); }
+
+    p(7,6,10,8,c.skin);
+    p(6,4,12,3,c.hair); p(7,6,2,2,c.hair); p(15,6,2,2,c.hair);
+    if (c.id === 'sakura') p(7,4,5,3,c.hair2);
+
+    p(8,9,2,2,c.eyeL); p(14,9,2,2,c.eyeR); p(8,9,1,1,'#fff'); p(14,9,1,1,'#fff');
+    p(7,11,1,1,'#ffa8b8'); p(16,11,1,1,'#ffa8b8'); p(11,12,2,1,'#c97b7b');
+
+    if (c.accessory === 'glasses') {
+      p(7,9,4,3,'rgba(255,255,255,0.2)'); p(13,9,4,3,'rgba(255,255,255,0.2)');
+      ctx.strokeStyle = '#222'; ctx.lineWidth = Math.max(1, s*0.45);
+      ctx.strokeRect(ox+7*s, oy+8.8*s, 4*s, 3*s); ctx.strokeRect(ox+13*s, oy+8.8*s, 4*s, 3*s); p(11,10,2,1,'#222');
+    } else if (c.accessory === 'hoops') { p(6,11,1,2,'#d49b35'); p(17,11,1,2,'#d49b35'); }
+
+    p(11,14,2,1,c.accessory==='choker'?'#1c181e':c.skin);
+    p(7,15,10,6,c.outfit); p(9,15,6,5,c.outfit2);
+    if (c.id==='elena') p(11,15,2,4,'#2d6e4e');
+    if (c.id==='kuroe') p(11,16,2,3,'#d92638');
+    if (c.id==='reze')  p(10,17,2,2,'#2d2638');
+
+    if (wave) { p(4,12,3,4,c.skin); p(17,12,3,4,c.skin); }
+    else { p(5,15,2,5,c.outfit); p(17,15,2,5,c.outfit); p(5,19,2,1,c.skin); p(17,19,2,1,c.skin); }
+    p(8,21,3,2,'#2b2429'); p(13,21,3,2,'#2b2429');
+  },
+  getDataUrl(charId, size = 72, wave = false) {
+    const key = `${charId}_${size}_${wave?1:0}`;
+    if (this.cache[key]) return this.cache[key];
+    const cvs = document.createElement('canvas'); cvs.width = size; cvs.height = size;
+    const ctx = cvs.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    this.drawChar(ctx, charId, 0, 0, size/24, wave);
+    return (this.cache[key] = cvs.toDataURL());
+  }
+};
+
+/* ==========================================================================
+   2. I18N
+   ========================================================================== */
+const I18N = {
+  th: {
+    gameTitle: "こころ食堂 — โคโคโระ โชคุโด",
+    subtitle: "เรียนภาษาญี่ปุ่นผ่านร้านอาหาร Pixel 16-bit: มีคำอ่านคันจิ/ฮิรา/คาตาให้ตอนเล่น (ซ่อนคำแปล) จบวันปลดล็อกคลังคำศัพท์ และคัดอักษรเพื่อเปิดวันใหม่!",
+    continueGame: "เล่นต่อจากเซฟเดิม",
+    newGame: "เริ่มเกมใหม่",
+    importSave: "นำเข้าไฟล์เซฟ (JSON)",
+    chooseLang: "ภาษาของเมนูเกม (เปลี่ยนได้ตลอดเวลา)",
+    chooseLevel: "เลือกระดับภาษาญี่ปุ่นเริ่มต้น",
+    levelNote: "ขณะเล่นจะโชว์เฉพาะคำอ่าน (คันจิ/ฮิรางานะ/คาตาคานะ) โดยไม่เฉลยคำแปล พอจบวันจะปลดล็อกคำศัพท์และต้องคัดอักษรตามกำหนดเพื่อเริ่มวันใหม่",
+    takePlacement: "แบบทดสอบวัดระดับ (5 ข้อ)",
+    startAtLevel: "เริ่มเล่นที่ระดับนี้",
+    recommended: "แนะนำจากผลทดสอบ",
+    nav: {
+      restaurant: "🏮 ร้านอาหาร",
+      writing: "✍️ คัดอักษร",
+      lessons: "📖 บทเรียน",
+      collection: "📚 คลังคำศัพท์",
+      customers: "👥 ตัวละคร",
+      manage: "🛠️ บริหารร้าน",
+      progress: "📊 พัฒนาการ",
+      settings: "⚙️ ตั้งค่า"
+    },
+    day: "DAY", stage: "ระดับร้าน", openShop: "เปิดร้านรับลูกค้า", nextCustomer: "ลูกค้าคนถัดไป",
+    endShift: "จบวัน — เฉลยคำแปล & ปลดล็อกคำศัพท์",
+    listen: "🔊 ฟังเสียง", listenSlow: "🐢 ช้าลง", toggleReading: "🔤 คำอ่าน คันจิ/ฮิรา/คาตา",
+    serveOrder: "เสิร์ฟอาหารและตอบกลับ",
+    selectDishHint: "1. เลือกเมนูและจำนวน (มีคำอ่าน แต่ซ่อนคำแปล)",
+    respondHint: "2. ตอบกลับลูกค้าเป็นภาษาญี่ปุ่น",
+    speakPractice: "🎤 ฝึกพูด", selfAssess: "ฟังแล้วออกเสียงตาม แล้วประเมินตัวเอง", iSaidIt: "✅ ออกเสียงได้แล้ว",
+    cleanShop: "🧹 ทำความสะอาดร้าน (ฟรี)", cleanliness: "ความสะอาด", ingredients: "วัตถุดิบ", reputation: "ชื่อเสียง",
+    reviewDue: "รายการทบทวน (SRS)", noReview: "ไม่มีรายการค้างทบทวนในตอนนี้",
+    dailyMissions: "ภารกิจประจำวัน", storyChapter: "เนื้อเรื่องปัจจุบัน",
+    noTransBadge: "แสดงคำอ่านคันจิ/ฮิรา/คาตา • ซ่อนคำแปลขณะเล่น (เฉลยตอนจบวัน)",
+    endingHeader: "THE END — สรุปยอดและเฉลยคำแปลวันนี้",
+    gateTitle: "✍️ ภารกิจคัดอักษรเพื่อเปิดวันใหม่ (ฮิรางานะ + คาตาคานะ + คันจิ)",
+    gateDesc: "เขียนตัวอักษรทั้ง 3 ตัวที่กำหนดให้ผ่านครบก่อน จึงจะกดเริ่มวันถัดไปได้!",
+    startNextDay: "เริ่มวันถัดไป",
+    gateLockedBtn: "🔒 คัดอักษรให้ครบทั้ง 3 ตัวก่อนเริ่มวันใหม่",
+    saveExported: "ส่งออกไฟล์เซฟ JSON แล้ว", saveImported: "นำเข้าเซฟสำเร็จ!",
+    saveResetConfirm: "แน่ใจหรือไม่ว่าจะล้างเซฟทั้งหมด?", settingsSaved: "บันทึกการตั้งค่าแล้ว"
+  },
+  en: {
+    gameTitle: "こころ食堂 — Kokoro Shokudo",
+    subtitle: "16-bit Pixel Japanese Restaurant RPG: Kana/Romaji readings during play (no translations), unlock vocabulary at shift end, and pass the daily handwriting gate to start the next day!",
+    continueGame: "Continue Saved Game",
+    newGame: "New Game",
+    importSave: "Import Save (JSON)",
+    chooseLang: "Interface Language (Switch Anytime)",
+    chooseLevel: "Select Starting Japanese Level",
+    levelNote: "Readings for Kanji/Hiragana/Katakana are shown during play while translations stay hidden until shift end, unlocking new vocabulary and a daily handwriting gate!",
+    takePlacement: "Placement Test (5 Qs)",
+    startAtLevel: "Start at This Level",
+    recommended: "Recommended",
+    nav: {
+      restaurant: "🏮 Restaurant",
+      writing: "✍️ Writing",
+      lessons: "📖 Lessons",
+      collection: "📚 Vocab Vault",
+      customers: "👥 Cast",
+      manage: "🛠️ Manage",
+      progress: "📊 Progress",
+      settings: "⚙️ Settings"
+    },
+    day: "DAY", stage: "Stage", openShop: "Open Restaurant Shift", nextCustomer: "Next Customer",
+    endShift: "End Shift — Reveal & Unlock Vocab",
+    listen: "🔊 Listen", listenSlow: "🐢 Slow", toggleReading: "🔤 Readings (Kanji/Kana)",
+    serveOrder: "Serve & Respond",
+    selectDishHint: "1. Select Dish & Quantity (Readings Shown, Meaning Hidden)",
+    respondHint: "2. Respond in Japanese",
+    speakPractice: "🎤 Speak", selfAssess: "Listen, repeat aloud, and self-assess", iSaidIt: "✅ Pronounced Clearly",
+    cleanShop: "🧹 Clean Shop (Free)", cleanliness: "Cleanliness", ingredients: "Ingredients", reputation: "Reputation",
+    reviewDue: "SRS Reviews Due", noReview: "All caught up!",
+    dailyMissions: "Daily Missions", storyChapter: "Current Story",
+    noTransBadge: "Kanji/Kana Readings ON • Translations Hidden Until Shift End",
+    endingHeader: "THE END — Shift Summary & Translations",
+    gateTitle: "✍️ Daily Handwriting Gate (Hiragana + Katakana + Kanji)",
+    gateDesc: "Write all 3 assigned characters below to unlock the next day!",
+    startNextDay: "Start Next Day",
+    gateLockedBtn: "🔒 Complete all 3 assigned characters to start next day",
+    saveExported: "Save JSON exported!", saveImported: "Save imported!",
+    saveResetConfirm: "Reset all save progress?", settingsSaved: "Settings saved"
+  }
+};
+
+/* ==========================================================================
+   3. GAME DATA, VOCABULARY VAULT, STROKE REFS & DAILY GATE SCHEDULE
+   ========================================================================== */
+const LEVELS = [
+  { id: "ZERO", name: "Absolute Beginner", thName: "เริ่มต้นจากศูนย์ (Zero)", desc_th: "ประโยคสั้น มีคำอ่านฮิรา/คาตา/Romaji เฉลยคำแปลและปลดล็อกศัพท์ตอนจบวัน", desc_en: "Short orders with readings; translations & vocab unlock at shift end.", preview: "「ラーメンを ください！」 (raamen o kudasai)", speechRate: 0.72 },
+  { id: "N5", name: "JLPT N5", thName: "JLPT N5 (พื้นฐาน)", desc_th: "สั่งอาหารพร้อมจำนวน (一つ/二つ) และคำอ่านคันจิ", desc_en: "Basic ordering with counters and Kanji readings.", preview: "「すみません、ラーメンを一つください。」", speechRate: 0.82 },
+  { id: "N4", name: "JLPT N4", thName: "JLPT N4 (ต้น-กลาง)", desc_th: "มีคำขอพิเศษ เช่น ไม่ใส่ต้นหอม ไม่เผ็ด", desc_en: "Order modifications and everyday requests.", preview: "「ねぎ抜きで、うどんを二つお願いします。」", speechRate: 0.90 },
+  { id: "N3", name: "JLPT N3", thName: "JLPT N3 (ระดับกลาง)", desc_th: "บทสนทนาธรรมชาติและตอบกลับด้วยการพิมพ์", desc_en: "Natural dialogue with Japanese/Romaji typing.", preview: "「おすすめのラーメンを一つもらえますか？」", speechRate: 0.98 },
+  { id: "N2", name: "JLPT N2", thName: "JLPT N2 (กลาง-สูง)", desc_th: "ภาษาสุภาพระดับธุรกิจ (Keigo) และการบริการเต็มรูปแบบ", desc_en: "Formal business Keigo and hospitality phrasing.", preview: "「恐れ入りますが、寿司を一つご用意いただけますでしょうか。」", speechRate: 1.04 },
+  { id: "N1", name: "JLPT N1", thName: "JLPT N1 (ระดับสูง)", desc_th: "สำนวนชั้นสูงและนัยยะภาษาธรรมชาติ", desc_en: "Advanced idioms and nuanced native expressions.", preview: "「ぜひ自慢の天ぷらに舌鼓を打ちたいのですが…」", speechRate: 1.08 }
+];
+
+const PLACEMENT_QUESTIONS = [
+  { levelWeight: 1, q_th: "ตัวอักษร 「すし」 อ่านว่าอะไร?", q_en: "How do you read 「すし」?", options: ["sushi", "ramen", "udon", "miso"], answer: 0 },
+  { levelWeight: 1, q_th: "「お水をください」 หมายความว่าอย่างไร?", q_en: "What does 「お水をください」 mean?", options: ["ขอน้ำเปล่าหน่อยครับ/ค่ะ", "เช็กบิลด้วย", "อาหารอร่อยมาก", "ร้านปิดกี่โมง"], options_en: ["Water, please.", "Check, please.", "Delicious.", "When do you close?"], answer: 0 },
+  { levelWeight: 2, q_th: "「辛くしないでいただけますか」 ลูกค้าต้องการอะไร?", q_en: "What does 「辛くしないでいただけますか」 ask?", options: ["ขอไม่เผ็ดได้ไหม", "ขอเพิ่มความเผ็ด", "ขอห่อกลับบ้าน", "ขอเปลี่ยนโต๊ะ"], options_en: ["Not spicy, please?", "Spicier, please.", "Takeout.", "Change tables."], answer: 0 },
+  { levelWeight: 3, q_th: "ข้อใดคือคำตอบรับออร์เดอร์ด้วยภาษาสุภาพ (Keigo)?", q_en: "Which is proper Keigo to confirm an order?", options: ["かしこまりました。少々お待ちくださいませ。", "わかったよ、ちょっと待って。", "食べるね。", "いってきます。"], answer: 0 },
+  { levelWeight: 4, q_th: "สำนวน 「舌鼓を打つ」 หมายถึงอะไร?", q_en: "What does 「舌鼓を打つ」 mean?", options: ["เอร็ดอร่อยจนต้องชมเปาะ", "อาหารเค็มเกินไป", "รอนานจนหิว", "สั่งผิดเมนู"], options_en: ["Savor delicious food in delight", "Too salty", "Starving", "Wrong order"], answer: 0 }
+];
+
+const SHOP_STAGES = [
+  { stage: 1, repReq: 0,   th: "แผงลอยอาหารญี่ปุ่น", en: "Small Food Stall", seats: 4, rent: 200 },
+  { stage: 2, repReq: 60,  th: "ร้านอาหารเล็กประจำซอย", en: "Cozy Neighborhood Eatery", seats: 8, rent: 400 },
+  { stage: 3, repReq: 150, th: "ร้านยอดนิยมประจำย่าน", en: "Popular Local Diner", seats: 14, rent: 700 },
+  { stage: 4, repReq: 300, th: "ร้านอาหารญี่ปุ่นขนาดใหญ่", en: "Large Restaurant", seats: 22, rent: 1100 },
+  { stage: 5, repReq: 520, th: "ร้านดังระดับเมือง", en: "Famous City Restaurant", seats: 32, rent: 1600 },
+  { stage: 6, repReq: 850, th: "ภัตตาคารญี่ปุ่นพรีเมียม", en: "Premium Fine-Dining", seats: 45, rent: 2400 }
+];
+
+const MENU_ITEMS = [
+  { id: "ramen",    jp: "ラーメン",     kana: "らーめん",     romaji: "raamen",      th: "ราเมง",          en: "Ramen",      emoji: "🍜", price: 850,  cat: "Katakana", cost: 0 },
+  { id: "sushi",    jp: "寿司",         kana: "すし",         romaji: "sushi",       th: "ซูชิ",           en: "Sushi",      emoji: "🍣", price: 1200, cat: "Kanji",    cost: 0 },
+  { id: "onigiri",  jp: "おにぎり",     kana: "おにぎり",     romaji: "onigiri",     th: "ข้าวปั้นโอนิกิริ", en: "Onigiri",    emoji: "🍙", price: 320,  cat: "Hiragana", cost: 0 },
+  { id: "miso",     jp: "味噌汁",       kana: "みそしる",     romaji: "misoshiru",   th: "ซุปมิโซะ",       en: "Miso Soup",  emoji: "🥣", price: 280,  cat: "Kanji",    cost: 0 },
+  { id: "water",    jp: "お水",         kana: "おみず",       romaji: "omizu",       th: "น้ำเปล่า",        en: "Water",      emoji: "💧", price: 100,  cat: "Kanji",    cost: 0 },
+  { id: "udon",     jp: "うどん",       kana: "うどん",       romaji: "udon",        th: "อุด้ง",          en: "Udon",       emoji: "🍲", price: 780,  cat: "Hiragana", cost: 1500 },
+  { id: "soba",     jp: "そば",         kana: "そば",         romaji: "soba",        th: "โซบะ",          en: "Soba",       emoji: "🥢", price: 800,  cat: "Hiragana", cost: 1800 },
+  { id: "curry",    jp: "カレーライス", kana: "かれーらいす", romaji: "karee raisu", th: "ข้าวแกงกะหรี่",   en: "Curry Rice", emoji: "🍛", price: 950,  cat: "Katakana", cost: 2200 },
+  { id: "tempura",  jp: "天ぷら",       kana: "てんぷら",     romaji: "tenpura",     th: "เทมปุระ",        en: "Tempura",    emoji: "🍤", price: 1100, cat: "Kanji",    cost: 2800 },
+  { id: "yakitori", jp: "焼き鳥",       kana: "やきとり",     romaji: "yakitori",    th: "ไก่ย่างยากิโทริ", en: "Yakitori",   emoji: "🍢", price: 650,  cat: "Kanji",    cost: 2400 },
+  { id: "takoyaki", jp: "たこ焼き",     kana: "たこやき",     romaji: "takoyaki",    th: "ทาโกะยากิ",      en: "Takoyaki",   emoji: "🐙", price: 580,  cat: "Kanji",    cost: 2000 }
+];
+
+// Unlockable Vocabulary Vault (Dishes + Phrases encountered during shifts!)
+const VOCAB_VAULT = [
+  ...MENU_ITEMS.map(m => ({ id: 'v_'+m.id, jp: m.jp, kana: m.kana, romaji: m.romaji, th: m.th, en: m.en, type: m.cat, icon: m.emoji })),
+  { id: 'v_kudasai',   jp: 'ください',           kana: 'ください',           romaji: 'kudasai',           th: 'กรุณา / ขอ...หน่อย',       en: 'Please give me',   type: 'Hiragana', icon: '🙏' },
+  { id: 'v_douzo',     jp: 'はい、どうぞ',       kana: 'はい、どうぞ',       romaji: 'hai, douzo',        th: 'นี่ครับ/ค่ะ เชิญเลย',       en: 'Here you go',      type: 'Hiragana', icon: '🍽️' },
+  { id: 'v_hitotsu',   jp: '一つ',               kana: 'ひとつ',             romaji: 'hitotsu',           th: '1 ชิ้น / 1 ที่',           en: 'One item',         type: 'Kanji',    icon: '1️⃣' },
+  { id: 'v_futatsu',   jp: '二つ',               kana: 'ふたつ',             romaji: 'futatsu',           th: '2 ชิ้น / 2 ที่',           en: 'Two items',        type: 'Kanji',    icon: '2️⃣' },
+  { id: 'v_sumimasen', jp: 'すみません',         kana: 'すみません',         romaji: 'sumimasen',         th: 'ขอโทษครับ/ค่ะ',            en: 'Excuse me',        type: 'Hiragana', icon: '🙇' },
+  { id: 'v_kashiko',   jp: 'かしこまりました',   kana: 'かしこまりました',   romaji: 'kashikomarimashita',th: 'รับทราบครับ/ค่ะ (สุภาพมาก)', en: 'Certainly',        type: 'Hiragana', icon: '✨' },
+  { id: 'v_neginuki',  jp: 'ねぎ抜き',           kana: 'ねぎぬき',           romaji: 'negi nuki',         th: 'ไม่ใส่ต้นหอม',             en: 'No green onions',  type: 'Kanji',    icon: '🧅' },
+  { id: 'v_karaku',    jp: '辛くしないで',       kana: 'からくしないで',     romaji: 'karaku shinaide',   th: 'ขอไม่เผ็ด',                en: 'Not spicy',        type: 'Kanji',    icon: '🌶️' },
+  { id: 'v_osusume',   jp: 'おすすめ',           kana: 'おすすめ',           romaji: 'osusume',           th: 'เมนูแนะนำ',                en: 'Recommendation',   type: 'Hiragana', icon: '⭐' },
+  { id: 'v_osore',     jp: '恐れ入りますが',     kana: 'おそれいりますが',   romaji: 'osoreirimasu ga',   th: 'ต้องขอรบกวนหน่อย (สุภาพ)', en: 'Excuse me (Keigo)',type: 'Kanji',    icon: '🎩' },
+  { id: 'v_shita',     jp: '舌鼓を打つ',         kana: 'したつづみをうつ',   romaji: 'shitatsuzumi o utsu',th: 'เอร็ดอร่อยจนต้องชมเปาะ',   en: 'Savor in delight', type: 'Kanji',    icon: '😋' }
+];
+
+const UPGRADES = [
+  { id: "kitchen1", th: "เตาต้มน้ำซุปความเร็วสูง", en: "High-Speed Broth Stove", desc_th: "เพิ่มรายได้ต่อจาน +15%", desc_en: "+15% dish revenue", cost: 2500 },
+  { id: "decor1", th: "โคมไฟกระดาษและม่านโนเร็นใหม่", en: "Lanterns & New Noren", desc_th: "เพิ่มชื่อเสียงต่อออร์เดอร์ +2", desc_en: "+2 Rep per order", cost: 3000 },
+  { id: "staff1", th: "ชุดยูนิฟอร์มทีมร้าน (ซากุระ/คุรุมิ/เอเลน่า)", en: "Staff Uniform Upgrade", desc_th: "ลดความสกปรกร้านลงครึ่งหนึ่ง", desc_en: "Halves cleanliness drop", cost: 4500 },
+  { id: "expand1", th: "ขยายเคาน์เตอร์ไม้ฮิโนกิ", en: "Hinoki Counter Expansion", desc_th: "รับลูกค้าเพิ่ม +1 คนต่อวัน", desc_en: "+1 customer per shift", cost: 6000 }
+];
+
+const STORY_CHAPTERS = [
+  { ch: 1, repReq: 0, title_th: "บทที่ 1: เปิดร้านวันแรกกับสามสาว", title_en: "Ch.1: Opening Day with the Trio", jp: "また明日ね！みんなでご飯食べよう。", kana: "またあしたね！みんなでごはんたべよう。" },
+  { ch: 2, repReq: 60, title_th: "บทที่ 2: แขกประจำแสนคุ้นเคย", title_en: "Ch.2: Familiar Regulars", jp: "常連さんが増えてきた。もっと自然な日本語で話そう。", kana: "じょうれんさんがふえてきた。もっとしぜんなにほんごではなそう。" },
+  { ch: 3, repReq: 150, title_th: "บทที่ 3: เสียงลือทั่วเมือง", title_en: "Ch.3: Talk of the Town", jp: "評判を聞いて、いろんなお客様が来てくれた！", kana: "ひょうばんをきいて、いろんなおきゃくさまがきてくれた！" },
+  { ch: 4, repReq: 300, title_th: "บทที่ 4: ร้านอาหารในฝัน", title_en: "Ch.4: The Dream Shokudo", jp: "ありがとう！また遊ぼうね。", kana: "ありがとう！またあそぼうね。" }
+];
+
+const HIRAGANA_BASIC = [
+  ['あ','a'],['い','i'],['う','u'],['え','e'],['お','o'],['か','ka'],['き','ki'],['く','ku'],['け','ke'],['こ','ko'],
+  ['さ','sa'],['し','shi'],['す','su'],['せ','se'],['そ','so'],['た','ta'],['ち','chi'],['つ','tsu'],['て','te'],['と','to'],
+  ['な','na'],['に','ni'],['ぬ','nu'],['ね','ne'],['の','no'],['は','ha'],['ひ','hi'],['ふ','fu'],['へ','he'],['ほ','ho'],
+  ['ま','ma'],['み','mi'],['む','mu'],['め','me'],['も','mo'],['や','ya'],['',''],['ゆ','yu'],['',''],['よ','yo'],
+  ['ら','ra'],['り','ri'],['る','ru'],['れ','re'],['ろ','ro'],['わ','wa'],['',''],['を','wo'],['',''],['ん','n']
+];
+const HIRAGANA_EXTRA = [
+  ['が','ga'],['ぎ','gi'],['ぐ','gu'],['げ','ge'],['ご','go'],['ざ','za'],['じ','ji'],['ず','zu'],['ぜ','ze'],['ぞ','zo'],
+  ['だ','da'],['ぢ','ji'],['づ','zu'],['で','de'],['ど','do'],['ば','ba'],['び','bi'],['ぶ','bu'],['べ','be'],['ぼ','bo'],
+  ['ぱ','pa'],['ぴ','pi'],['ぷ','pu'],['ぺ','pe'],['ぽ','po'],['きゃ','kya'],['しゅ','shu'],['ちょ','cho'],['っ','(small tsu)'],['ー','(long)']
+];
+const KATAKANA_BASIC = [
+  ['ア','a'],['イ','i'],['ウ','u'],['エ','e'],['オ','o'],['カ','ka'],['キ','ki'],['ク','ku'],['ケ','ke'],['コ','ko'],
+  ['サ','sa'],['シ','shi'],['ス','su'],['セ','se'],['ソ','so'],['タ','ta'],['チ','chi'],['ツ','tsu'],['テ','te'],['ト','to'],
+  ['ナ','na'],['ニ','ni'],['ヌ','nu'],['ネ','ne'],['ノ','no'],['ハ','ha'],['ヒ','hi'],['フ','fu'],['ヘ','he'],['ホ','ho'],
+  ['マ','ma'],['ミ','mi'],['ム','mu'],['メ','me'],['モ','mo'],['ヤ','ya'],['',''],['ユ','yu'],['',''],['ヨ','yo'],
+  ['ラ','ra'],['リ','ri'],['ル','ru'],['レ','re'],['ロ','ro'],['ワ','wa'],['',''],['ヲ','wo'],['',''],['ン','n']
+];
+const KATAKANA_EXTRA = [
+  ['ガ','ga'],['ギ','gi'],['グ','gu'],['ゲ','ge'],['ゴ','go'],['ザ','za'],['ジ','ji'],['ズ','zu'],['ゼ','ze'],['ゾ','zo'],
+  ['ダ','da'],['ヂ','ji'],['ヅ','zu'],['デ','de'],['ド','do'],['バ','ba'],['ビ','bi'],['ブ','bu'],['ベ','be'],['ボ','bo'],
+  ['パ','pa'],['ピ','pi'],['プ','pu'],['ペ','pe'],['ポ','po'],['キャ','kya'],['シュ','shu'],['チョ','cho'],['ッ','(small tsu)'],['ー','(long)']
+];
+const KANJI_LIST = [
+  { char: '一', level: 'N5', romaji: 'ichi / hitotsu', th: 'หนึ่ง', en: 'One', ex: '一つ (ひとつ)', sent: 'ラーメンを一つください。' },
+  { char: '二', level: 'N5', romaji: 'ni / futatsu', th: 'สอง', en: 'Two', ex: '二つ (ふたつ)', sent: 'おにぎりを二つお願いします。' },
+  { char: '三', level: 'N5', romaji: 'san / mittsu', th: 'สาม', en: 'Three', ex: '三つ (みっつ)', sent: 'お水を三つください。' },
+  { char: '水', level: 'N5', romaji: 'mizu', th: 'น้ำ', en: 'Water', ex: 'お水 (おみず)', sent: 'すみません、お水をください。' },
+  { char: '円', level: 'N5', romaji: 'en', th: 'เยน', en: 'Yen', ex: '千円 (せんえん)', sent: '合計は八百五十円です。' },
+  { char: '口', level: 'N5', romaji: 'kuchi', th: 'ปาก / ทางเข้า', en: 'Mouth / Entrance', ex: '入口 (いりぐち)', sent: '入口はこちらです。' },
+  { char: '日', level: 'N5', romaji: 'hi / nichi', th: 'วัน / ดวงอาทิตย์', en: 'Day / Sun', ex: '日本 (にほん)', sent: '日本の料理です。' },
+  { char: '食', level: 'N5', romaji: 'taberu', th: 'กิน/อาหาร', en: 'Eat/Food', ex: '食堂 (しょくどう)', sent: 'ここで食べます。' },
+  { char: '味', level: 'N4', romaji: 'aji', th: 'รสชาติ', en: 'Taste', ex: '味噌 (みそ)', sent: 'いい味ですね。' },
+  { char: '辛', level: 'N4', romaji: 'karai', th: 'เผ็ด', en: 'Spicy', ex: '辛い (からい)', sent: '辛くしないでください。' },
+  { char: '満', level: 'N3', romaji: 'man', th: 'เต็ม', en: 'Full', ex: '満席 (まんせき)', sent: 'ただいま満席でございます。' },
+  { char: '承', level: 'N2', romaji: 'uketamawaru', th: 'รับทราบ(สุภาพ)', en: 'Acknowledge', ex: '承知 (しょうち)', sent: 'ご注文を承ります。' },
+  { char: '旬', level: 'N1', romaji: 'shun', th: 'ตามฤดูกาล', en: 'Seasonal', ex: '旬の魚', sent: '旬の食材を使った料理です。' }
+];
+
+// Accurate stroke reference paths for Daily Writing Gate & Handwriting Practice
+const STROKE_REFS = {
+  'あ': [[[0.22,0.28],[0.76,0.25]],[[0.48,0.14],[0.45,0.50],[0.50,0.82]],[[0.66,0.40],[0.50,0.68],[0.26,0.74],[0.24,0.56],[0.52,0.44],[0.78,0.56],[0.70,0.82]]],
+  'い': [[[0.28,0.24],[0.26,0.64],[0.38,0.76]],[[0.66,0.30],[0.74,0.62]]],
+  'う': [[[0.38,0.18],[0.58,0.24]],[[0.30,0.44],[0.64,0.38],[0.72,0.56],[0.46,0.84]]],
+  'え': [[[0.36,0.18],[0.58,0.24]],[[0.26,0.42],[0.68,0.38],[0.26,0.78],[0.52,0.58],[0.64,0.76],[0.80,0.76]]],
+  'お': [[[0.22,0.30],[0.62,0.28]],[[0.42,0.16],[0.42,0.78],[0.24,0.72],[0.36,0.54],[0.70,0.52],[0.74,0.76]],[[0.70,0.22],[0.82,0.32]]],
+  'か': [[[0.22,0.40],[0.56,0.34],[0.52,0.76],[0.40,0.72]],[[0.40,0.18],[0.26,0.78]],[[0.70,0.32],[0.82,0.50]]],
+  'く': [[[0.62,0.18],[0.30,0.50],[0.66,0.84]]],
+  'こ': [[[0.28,0.28],[0.70,0.28]],[[0.26,0.70],[0.44,0.78],[0.76,0.74]]],
+  'し': [[[0.34,0.18],[0.34,0.70],[0.54,0.80],[0.76,0.64]]],
+  'の': [[[0.52,0.26],[0.42,0.66],[0.24,0.68],[0.24,0.42],[0.54,0.26],[0.78,0.44],[0.70,0.78]]],
+  'ん': [[[0.50,0.18],[0.24,0.78],[0.48,0.52],[0.62,0.76],[0.82,0.66]]],
+  'ア': [[[0.20,0.24],[0.80,0.24],[0.58,0.46]],[[0.48,0.40],[0.42,0.68],[0.26,0.84]]],
+  'イ': [[[0.68,0.18],[0.24,0.56]],[[0.54,0.40],[0.54,0.84]]],
+  'ウ': [[[0.50,0.14],[0.50,0.28]],[[0.22,0.28],[0.22,0.46]],[[0.22,0.28],[0.78,0.28],[0.68,0.64],[0.40,0.86]]],
+  'エ': [[[0.26,0.26],[0.74,0.26]],[[0.50,0.26],[0.50,0.74]],[[0.18,0.74],[0.82,0.74]]],
+  'オ': [[[0.20,0.34],[0.80,0.34]],[[0.56,0.16],[0.56,0.84],[0.46,0.76]],[[0.56,0.34],[0.22,0.72]]],
+  'ラ': [[[0.30,0.22],[0.70,0.22]],[[0.22,0.44],[0.78,0.44],[0.62,0.72],[0.34,0.86]]],
+  'ス': [[[0.26,0.24],[0.74,0.24],[0.50,0.58],[0.22,0.82]],[[0.54,0.54],[0.80,0.82]]],
+  '一': [[[0.16,0.50],[0.84,0.50]]],
+  '二': [[[0.26,0.32],[0.74,0.32]],[[0.16,0.70],[0.84,0.70]]],
+  '三': [[[0.26,0.24],[0.74,0.24]],[[0.30,0.50],[0.70,0.50]],[[0.16,0.78],[0.84,0.78]]],
+  '水': [[[0.50,0.14],[0.50,0.84],[0.40,0.76]],[[0.18,0.42],[0.38,0.42],[0.18,0.76]],[[0.78,0.30],[0.58,0.48]],[[0.54,0.48],[0.84,0.78]]],
+  '円': [[[0.22,0.20],[0.22,0.84]],[[0.22,0.20],[0.78,0.20],[0.78,0.84],[0.68,0.78]],[[0.50,0.20],[0.50,0.52]],[[0.22,0.52],[0.78,0.52]]],
+  '口': [[[0.24,0.26],[0.24,0.76]],[[0.24,0.26],[0.76,0.26],[0.76,0.76]],[[0.24,0.76],[0.76,0.76]]],
+  '日': [[[0.26,0.20],[0.26,0.82]],[[0.26,0.20],[0.74,0.20],[0.74,0.82]],[[0.26,0.50],[0.74,0.50]],[[0.26,0.82],[0.74,0.82]]]
+};
+
+// Daily Writing Gate Sets: 1 Hiragana + 1 Katakana + 1 Kanji per day!
+const DAILY_GATE_SETS = [
+  [{ char:'あ', type:'ฮิรางานะ', typeEn:'Hiragana', romaji:'a' },  { char:'ア', type:'คาตาคานะ', typeEn:'Katakana', romaji:'a' },  { char:'一', type:'คันจิ', typeEn:'Kanji', romaji:'ichi (1)' }],
+  [{ char:'い', type:'ฮิรางานะ', typeEn:'Hiragana', romaji:'i' },  { char:'イ', type:'คาตาคานะ', typeEn:'Katakana', romaji:'i' },  { char:'二', type:'คันจิ', typeEn:'Kanji', romaji:'ni (2)' }],
+  [{ char:'う', type:'ฮิรางานะ', typeEn:'Hiragana', romaji:'u' },  { char:'ウ', type:'คาตาคานะ', typeEn:'Katakana', romaji:'u' },  { char:'三', type:'คันจิ', typeEn:'Kanji', romaji:'san (3)' }],
+  [{ char:'え', type:'ฮิรางานะ', typeEn:'Hiragana', romaji:'e' },  { char:'エ', type:'คาตาคานะ', typeEn:'Katakana', romaji:'e' },  { char:'水', type:'คันจิ', typeEn:'Kanji', romaji:'mizu (น้ำ)' }],
+  [{ char:'お', type:'ฮิรางานะ', typeEn:'Hiragana', romaji:'o' },  { char:'オ', type:'คาตาคานะ', typeEn:'Katakana', romaji:'o' },  { char:'円', type:'คันจิ', typeEn:'Kanji', romaji:'en (เยน)' }],
+  [{ char:'か', type:'ฮิรางานะ', typeEn:'Hiragana', romaji:'ka' }, { char:'ラ', type:'คาตาคานะ', typeEn:'Katakana', romaji:'ra' }, { char:'口', type:'คันจิ', typeEn:'Kanji', romaji:'kuchi (ปาก)' }],
+  [{ char:'し', type:'ฮิรางานะ', typeEn:'Hiragana', romaji:'shi' },{ char:'ス', type:'คาตาคานะ', typeEn:'Katakana', romaji:'su' }, { char:'日', type:'คันจิ', typeEn:'Kanji', romaji:'hi (วัน)' }]
+];
+
+const LESSONS_DATA = [
+  { id: "L_ZERO_1", level: "ZERO", title_th: "คำทักทายและคำศัพท์ร้านอาหาร", title_en: "Basic Greetings & Food Words", items: [
+    { jp: "いらっしゃいませ", romaji: "irasshaimase", th: "ยินดีต้อนรับครับ/ค่ะ", en: "Welcome!" },
+    { jp: "はい、どうぞ", romaji: "hai, douzo", th: "นี่ครับ/ค่ะ เชิญเลย", en: "Here you go!" },
+    { jp: "ありがとうございます", romaji: "arigatou gozaimasu", th: "ขอบคุณมากครับ/ค่ะ", en: "Thank you very much." }
+  ]},
+  { id: "L_N5_1", level: "N5", title_th: "การสั่งอาหาร: [อาหาร] を ください", title_en: "Ordering: [Item] を ください", items: [
+    { jp: "ラーメンを一つください。", romaji: "raamen o hitotsu kudasai.", th: "ขอราเมง 1 ชาม", en: "One ramen, please." },
+    { jp: "かしこまりました。", romaji: "kashikomarimashita.", th: "รับทราบครับ/ค่ะ (สุภาพ)", en: "Certainly." }
+  ]},
+  { id: "L_N4_1", level: "N4", title_th: "การปรับเปลี่ยนออร์เดอร์ (〜抜きで / 〜ないで)", title_en: "Order Modifications", items: [
+    { jp: "ねぎ抜きでお願いします。", romaji: "negi nuki de onegaishimasu.", th: "ขอไม่ใส่ต้นหอม", en: "No green onions, please." },
+    { jp: "辛くしないでください。", romaji: "karaku shinaide kudasai.", th: "ขอไม่เผ็ด", en: "Please make it not spicy." }
+  ]},
+  { id: "L_N3_1", level: "N3", title_th: "การแนะนำเมนูและคุยเรื่องความชอบ", title_en: "Recommendations & Preferences", items: [
+    { jp: "おすすめのラーメンをください！", romaji: "osusume no raamen o kudasai!", th: "ขอราเมงแนะนำหน่อยค่ะ!", en: "Your recommended ramen, please!" },
+    { jp: "少々お待ちください。", romaji: "shoushou omachi kudasai.", th: "กรุณารอสักครู่", en: "Please wait a moment." }
+  ]},
+  { id: "L_N2_1", level: "N2", title_th: "ภาษาสุภาพระดับธุรกิจ (Keigo)", title_en: "Hospitality Keigo", items: [
+    { jp: "恐れ入りますが", romaji: "osoreirimasu ga", th: "ต้องขออภัยที่รบกวน แต่...", en: "Excuse me for troubling you, but..." },
+    { jp: "承知いたしました。", romaji: "shouchi itashimashita.", th: "รับทราบเรียบร้อยแล้วครับ/ค่ะ", en: "Understood, certainly." }
+  ]},
+  { id: "L_N1_1", level: "N1", title_th: "สำนวนชั้นสูงในวงการอาหาร", title_en: "Culinary Idioms", items: [
+    { jp: "舌鼓を打つ", romaji: "shitatsuzumi o utsu", th: "เอร็ดอร่อยจนต้องชมเปาะ", en: "To savor delicious food with delight" },
+    { jp: "光栄でございます。", romaji: "kouei de gozaimasu.", th: "เป็นเกียรติอย่างยิ่งครับ/ค่ะ", en: "It is an honor." }
+  ]}
+];
+const GRAMMAR_DB = [
+  { level: "N5", pattern: "N を ください", th: "ขอ N หน่อย", en: "Please give me N", ex: "お水をください。" },
+  { level: "N4", pattern: "N 抜きで", th: "แบบไม่ใส่ N", en: "Without N", ex: "ねぎ抜きでお願いします。" },
+  { level: "N3", pattern: "〜てもらえますか", th: "ขอ...ให้ได้ไหม", en: "Could I get...", ex: "それを一つもらえますか。" },
+  { level: "N2", pattern: "〜いただけますでしょうか", th: "พอจะกรุณา...ให้ได้ไหม (สุภาพมาก)", en: "Could you kindly...", ex: "ご用意いただけますでしょうか。" },
+  { level: "N1", pattern: "舌鼓を打つ", th: "เอร็ดอร่อยจนต้องชมเปาะ", en: "Savor with delight", ex: "自慢の料理に舌鼓を打つ。" }
+];
+
+/* ==========================================================================
+   4. ROMAJI CONVERTER, AUDIO & HANDWRITING ENGINES (SUPPORTS BOTH PRACTICE & GATE)
+   ========================================================================== */
+const ROMAJI_MAP = {
+  kya:'きゃ',kyu:'きゅ',kyo:'きょ',sha:'しゃ',shu:'しゅ',sho:'しょ',cha:'ちゃ',chu:'ちゅ',cho:'ちょ',
+  shi:'し',chi:'ち',tsu:'つ',fu:'ふ',ka:'か',ki:'き',ku:'く',ke:'け',ko:'こ',sa:'さ',su:'す',se:'せ',so:'そ',
+  ta:'た',te:'て',to:'と',na:'な',ni:'に',nu:'ぬ',ne:'ね',no:'の',ha:'は',hi:'ひ',he:'へ',ho:'ほ',
+  ma:'ま',mi:'み',mu:'む',me:'め',mo:'も',ya:'や',yu:'ゆ',yo:'よ',ra:'ら',ri:'り',ru:'る',re:'れ',ro:'ろ',
+  wa:'わ',wo:'を',ga:'が',gi:'ぎ',gu:'ぐ',ge:'げ',go:'ご',za:'ざ',ji:'じ',zu:'ず',ze:'ぜ',zo:'ぞ',
+  da:'だ',de:'で',do:'ど',ba:'ば',bi:'び',bu:'ぶ',be:'べ',bo:'ぼ',pa:'ぱ',pi:'ぴ',pu:'ぷ',pe:'ぺ',po:'ぽ',
+  a:'あ',i:'い',u:'う',e:'え',o:'お',nn:'ん'
+};
+function romajiToHiragana(input) {
+  let s = input.toLowerCase(), out = '', i = 0;
+  while (i < s.length) {
+    if (i+1 < s.length && s[i] === s[i+1] && /[bcdfghjklmpqrstvwxyz]/.test(s[i])) { out += 'っ'; i++; continue; }
+    if (i+3 <= s.length && ROMAJI_MAP[s.slice(i,i+3)]) { out += ROMAJI_MAP[s.slice(i,i+3)]; i+=3; continue; }
+    if (i+2 <= s.length && ROMAJI_MAP[s.slice(i,i+2)]) { out += ROMAJI_MAP[s.slice(i,i+2)]; i+=2; continue; }
+    if (s[i] === 'n' && i+1 < s.length && !/[aiueoyn]/.test(s[i+1])) { out += 'ん'; i++; continue; }
+    if (ROMAJI_MAP[s[i]]) { out += ROMAJI_MAP[s[i]]; i++; continue; }
+    out += s[i]; i++;
+  }
+  return out;
+}
+
+const AudioEngine = {
+  speak(text, slow = false) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ja-JP';
+    const lvl = LEVELS.find(l => l.id === App.state.level) || LEVELS[0];
+    u.rate = slow ? 0.62 : lvl.speechRate;
+    const jpVoice = window.speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().includes('ja'));
+    if (jpVoice) u.voice = jpVoice;
+    window.speechSynthesis.speak(u);
+  },
+  isRecognitionSupported() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); },
+  listenJapanese(onResult, onError) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { onError('unsupported'); return; }
+    try {
+      const rec = new SR(); rec.lang = 'ja-JP'; rec.interimResults = false; rec.maxAlternatives = 3;
+      rec.onresult = (e) => {
+        const res = []; for (let i = 0; i < e.results[0].length; i++) res.push(e.results[0][i].transcript);
+        onResult(res);
+      };
+      rec.onerror = () => onError('error');
+      rec.start();
+    } catch (e) { onError('error'); }
+  }
+};
+
+const Handwriting = {
+  char: 'あ', mode: 'trace', showOrder: true, strokes: [], drawing: false, currentStroke: [], animTimer: null,
+  onPassCallback: null,
+
+  initCanvas(char, onPass = null) {
+    this.char = char || this.char;
+    this.onPassCallback = onPass;
+    this.strokes = []; this.drawing = false; this.currentStroke = [];
+    this.bindEvents(); this.redraw();
+  },
+  bindEvents() {
+    const drawC = document.getElementById('hwDrawCanvas');
+    if (!drawC || drawC.dataset.bound) return;
+    drawC.dataset.bound = '1';
+    const getPos = (e) => {
+      const rect = drawC.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: Math.max(0, Math.min(1, (cx - rect.left) / rect.width)), y: Math.max(0, Math.min(1, (cy - rect.top) / rect.height)) };
+    };
+    const start = (e) => { e.preventDefault(); this.drawing = true; this.currentStroke = [getPos(e)]; this.redraw(); };
+    const move = (e) => { if (!this.drawing) return; e.preventDefault(); this.currentStroke.push(getPos(e)); this.redraw(); };
+    const end = (e) => { if (!this.drawing) return; e.preventDefault(); this.drawing = false; if (this.currentStroke.length > 1) this.strokes.push(this.currentStroke); this.currentStroke = []; this.redraw(); };
+    drawC.addEventListener('mousedown', start); drawC.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
+    drawC.addEventListener('touchstart', start, { passive: false }); drawC.addEventListener('touchmove', move, { passive: false }); drawC.addEventListener('touchend', end, { passive: false });
+  },
+  redraw() {
+    const guideC = document.getElementById('hwGuideCanvas'), drawC = document.getElementById('hwDrawCanvas');
+    if (!guideC || !drawC) return;
+    const W = guideC.width, H = guideC.height, gctx = guideC.getContext('2d'), dctx = drawC.getContext('2d');
+    gctx.clearRect(0,0,W,H);
+    gctx.strokeStyle = '#eadbc8'; gctx.lineWidth = 1; gctx.setLineDash([6,6]);
+    gctx.beginPath(); gctx.moveTo(W/2,0); gctx.lineTo(W/2,H); gctx.moveTo(0,H/2); gctx.lineTo(W,H/2); gctx.stroke(); gctx.setLineDash([]);
+    if (this.mode === 'trace') {
+      gctx.fillStyle = 'rgba(180,155,130,0.26)'; gctx.font = '185px "Hiragino Kaku Gothic ProN", sans-serif';
+      gctx.textAlign = 'center'; gctx.textBaseline = 'middle'; gctx.fillText(this.char, W/2, H/2 + 10);
+    }
+    const ref = STROKE_REFS[this.char];
+    if (ref && this.showOrder) {
+      ref.forEach((st, idx) => {
+        gctx.strokeStyle = 'rgba(192,57,43,0.28)'; gctx.lineWidth = 4; gctx.beginPath();
+        st.forEach((pt, j) => j===0 ? gctx.moveTo(pt[0]*W,pt[1]*H) : gctx.lineTo(pt[0]*W,pt[1]*H));
+        gctx.stroke();
+        gctx.fillStyle = '#c0392b'; gctx.beginPath(); gctx.arc(st[0][0]*W, st[0][1]*H, 10, 0, Math.PI*2); gctx.fill();
+        gctx.fillStyle = '#fff'; gctx.font = 'bold 11px sans-serif'; gctx.textAlign = 'center'; gctx.textBaseline = 'middle';
+        gctx.fillText(String(idx+1), st[0][0]*W, st[0][1]*H + 1);
+      });
+    }
+    dctx.clearRect(0,0,W,H); dctx.lineCap = 'round'; dctx.lineJoin = 'round'; dctx.lineWidth = 10; dctx.strokeStyle = '#1f1712';
+    [...this.strokes, ...(this.currentStroke.length ? [this.currentStroke] : [])].forEach(st => {
+      if (st.length < 2) return; dctx.beginPath();
+      st.forEach((pt, idx) => idx===0 ? dctx.moveTo(pt.x*W,pt.y*H) : dctx.lineTo(pt.x*W,pt.y*H));
+      dctx.stroke();
+    });
+  },
+  clear() { this.strokes = []; this.currentStroke = []; this.redraw(); const fb = document.getElementById('hwFeedback'); if (fb) fb.innerHTML = ''; },
+  undo() { this.strokes.pop(); this.redraw(); },
+  replayAnimation() {
+    const ref = STROKE_REFS[this.char], guideC = document.getElementById('hwGuideCanvas');
+    if (!guideC || !ref) { App.toast('Trace mode available for this character.'); return; }
+    if (this.animTimer) clearInterval(this.animTimer);
+    const W = guideC.width, H = guideC.height, ctx = guideC.getContext('2d');
+    this.redraw(); let sIdx = 0, pIdx = 0;
+    this.animTimer = setInterval(() => {
+      if (sIdx >= ref.length) { clearInterval(this.animTimer); return; }
+      const st = ref[sIdx];
+      if (pIdx < st.length - 1) {
+        ctx.strokeStyle = '#d49b35'; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.beginPath();
+        ctx.moveTo(st[pIdx][0]*W, st[pIdx][1]*H); ctx.lineTo(st[pIdx+1][0]*W, st[pIdx+1][1]*H); ctx.stroke(); pIdx++;
+      } else { sIdx++; pIdx = 0; }
+    }, 210);
+  },
+  evaluate() {
+    const fb = document.getElementById('hwFeedback'), isTh = App.state.lang === 'th';
+    if (!this.strokes.length) { fb.innerHTML = `<div class="feedback-box fb-err">${isTh?'กรุณาวาดตัวอักษรลงบนกระดานก่อนตรวจ':'Draw the character first!'}</div>`; return; }
+    const ref = STROKE_REFS[this.char];
+    if (!ref) {
+      App.recordPractice('handwriting', this.char, true);
+      fb.innerHTML = `<div class="feedback-box fb-info"><b>${isTh?'บันทึกการฝึกคัดแล้ว!':'Practice Recorded!'}</b></div>`;
+      if (this.onPassCallback) this.onPassCallback(this.char);
+      return;
+    }
+    let score = this.strokes.length === ref.length ? 40 : 0, matches = 0;
+    for (let i = 0; i < Math.min(this.strokes.length, ref.length); i++) {
+      const u = this.strokes[i], r = ref[i];
+      if (Math.hypot(u[0].x - r[0][0], u[0].y - r[0][1]) < 0.28 && Math.hypot(u[u.length-1].x - r[r.length-1][0], u[u.length-1].y - r[r.length-1][1]) < 0.34) matches++;
+    }
+    score += Math.round((matches / ref.length) * 60);
+    const passed = score >= 60;
+    if (passed) {
+      App.recordPractice('handwriting', this.char, true);
+      if (!App.state.masteredChars.includes(this.char)) App.state.masteredChars.push(this.char);
+      App.save();
+    }
+    fb.innerHTML = `<div class="feedback-box ${passed?'fb-ok':'fb-err'}">
+      <b>${passed ? (isTh?'✅ ผ่านแล้ว!':'✅ Passed!') : (isTh?'❌ ลองเขียนอีกครั้งนะ':'❌ Try again!')} (${score}%)</b>
+      <div>${isTh?`จำนวนขีด: ${this.strokes.length} / ${ref.length} ขีด`:`Strokes: ${this.strokes.length} / ${ref.length}`}</div>
+    </div>`;
+    if (passed && this.onPassCallback) {
+      setTimeout(() => this.onPassCallback(this.char), 450);
+    }
+  }
+};
+
+/* ==========================================================================
+   5. 16-BIT ANIMATED RESTAURANT SCENE RENDERER
+   ========================================================================== */
+const SceneRenderer = {
+  rafId: null, tick: 0,
+  start() { this.stop(); const loop = () => { this.tick++; this.draw(); this.rafId = requestAnimationFrame(loop); }; this.rafId = requestAnimationFrame(loop); },
+  stop() { if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; } },
+  draw() {
+    const cvs = document.getElementById('restaurantCanvas'); if (!cvs) return;
+    const ctx = cvs.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const W = cvs.width, H = cvs.height;
+
+    ctx.fillStyle = '#5c3c28'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = '#472c1c'; ctx.fillRect(0,0,W,28);
+
+    ctx.fillStyle = '#1e2c4a'; ctx.fillRect(148,32,118,62);
+    ctx.fillStyle = '#2d4570'; ctx.fillRect(156,54,22,40); ctx.fillRect(184,46,26,48); ctx.fillRect(218,58,30,36);
+    ctx.fillStyle = '#ffd97d';
+    for (let bx=160; bx<244; bx+=10) for (let by=60; by<88; by+=8) if ((bx+by)%3!==0) ctx.fillRect(bx,by,3,3);
+    ctx.strokeStyle = '#331f14'; ctx.lineWidth = 4; ctx.strokeRect(148,32,118,62);
+    ctx.beginPath(); ctx.moveTo(207,32); ctx.lineTo(207,94); ctx.stroke();
+
+    for (let i=0;i<3;i++) { ctx.fillStyle='#2b3e6b'; ctx.fillRect(276+i*14,26,12,26); ctx.fillStyle='#f5ebd6'; ctx.fillRect(280+i*14,36,4,4); }
+    [60,140,230].forEach(lx => {
+      ctx.fillStyle='#241610'; ctx.fillRect(lx,0,2,22); ctx.fillStyle='#ffe082'; ctx.fillRect(lx-7,22,16,8);
+      ctx.fillStyle='rgba(255,224,130,0.16)'; ctx.beginPath(); ctx.arc(lx+1,34,22,0,Math.PI*2); ctx.fill();
+    });
+
+    ctx.fillStyle = '#8c5d3b'; ctx.fillRect(0,108,W,H-108);
+    ctx.fillStyle = '#754b2d'; for (let fy=116; fy<H; fy+=14) ctx.fillRect(0,fy,W,2);
+
+    const bob = Math.sin(this.tick*0.08)>0?1:0, bob2 = Math.sin(this.tick*0.08+2)>0?1:0;
+    PixelArt.drawChar(ctx,'sakura',26,68+bob,1.5,!App.shift.active);
+    PixelArt.drawChar(ctx,'kurumi',66,68+bob2,1.5,!App.shift.active);
+    PixelArt.drawChar(ctx,'elena',106,68+bob,1.5,!App.shift.active);
+
+    ctx.fillStyle='#a86b3e'; ctx.fillRect(10,96,134,16); ctx.fillStyle='#6e4223'; ctx.fillRect(10,110,134,24); ctx.fillStyle='#d99b62'; ctx.fillRect(10,96,134,3);
+    [{x:162,y:122},{x:242,y:126}].forEach(tb => {
+      ctx.fillStyle='#9e6238'; ctx.fillRect(tb.x,tb.y,52,24); ctx.fillStyle='#5c351b'; ctx.fillRect(tb.x+4,tb.y+24,6,12); ctx.fillRect(tb.x+42,tb.y+24,6,12);
+    });
+
+    const crowd = App.shift.crowd || ['kuroe','mio','chiraha'];
+    const seats = [{x:42,y:112},{x:170,y:94},{x:248,y:98},{x:100,y:114}];
+    crowd.forEach((cid, idx) => {
+      const seat = seats[idx%seats.length];
+      const isActive = App.shift.active && App.shift.currentOrder && App.shift.currentOrder.customer.id === cid;
+      const cy = seat.y + (isActive ? -Math.abs(Math.sin(this.tick*0.14)*3) : (idx%2===0?bob:bob2));
+      PixelArt.drawChar(ctx, cid, seat.x, cy, 1.65, false);
+      if (isActive && App.shift.currentOrder) {
+        const bx = seat.x+12, by = cy-22;
+        ctx.fillStyle='#fff'; ctx.fillRect(bx,by,24,18); ctx.strokeStyle='#2a4780'; ctx.lineWidth=2; ctx.strokeRect(bx,by,24,18);
+        ctx.font='12px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText(App.shift.currentOrder.targetDish.emoji, bx+12, by+10);
+      }
+    });
+  }
+};
+
+/* ==========================================================================
+   6. CORE GAME STATE & CONTROLLER
+   ========================================================================== */
+const STORAGE_KEY = 'kokoro_shokudo_pixel_v3';
+
+const DEFAULT_STATE = () => ({
+  initialized: false,
+  lang: 'th',
+  level: 'ZERO',
+  day: 1,
+  money: 3000,
+  reputation: 0,
+  cleanliness: 100,
+  ingredients: 15,
+  unlockedMenu: ['ramen', 'sushi', 'onigiri', 'miso', 'water'],
+  unlockedVocab: [], // Unlocked progressively at the end of each day!
+  upgrades: [],
+  relationships: { kuroe: 0, reze: 0, mio: 0, lin: 0, marin: 0, kaede: 0, sora: 0, chiraha: 0 },
+  masteredChars: [],
+  completedLessons: [],
+  srsQueue: [],
+  skills: { readingOk: 0, readingTotal: 0, typingOk: 0, typingTotal: 0, speakingCount: 0, handwritingCount: 0 },
+  dailyMission: { day: 1, served: 0, targetServe: 3, written: 0, targetWrite: 1, claimed: false },
+  settings: { showReadingHelper: true }
+});
+
+const App = {
+  state: DEFAULT_STATE(),
+  screen: 'menu',
+  shift: {
+    active: false,
+    ended: false,
+    customersLeft: 0,
+    earnedToday: 0,
+    rentPaid: 0,
+    crowd: ['kuroe','mio','chiraha'],
+    currentOrder: null,
+    selectedCart: {},
+    answered: false,
+    selectedReplyIdx: null,
+    typedReply: '',
+    lastResultOk: null,
+    log: [],
+    newlyUnlockedVocab: [],
+    gateChars: [],      // 3 characters required to start next day
+    gatePassed: [],     // list of chars passed today
+    gateActiveIdx: 0
+  },
+  writingTab: 'hiragana',
+  placementState: { idx: 0, score: 0, recommended: null },
+
+  init() { this.load(); this.render(); },
+  t(key) { const parts = key.split('.'); let obj = I18N[this.state.lang] || I18N.th; for (const p of parts) obj = obj?.[p]; return obj || key; },
+  toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2500); },
+  save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state)); } catch (e) {} },
+  load() { try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) this.state = { ...DEFAULT_STATE(), ...JSON.parse(raw) }; } catch (e) {} },
+  hasSave() { try { return !!localStorage.getItem(STORAGE_KEY) && this.state.initialized; } catch (e) { return false; } },
+  toggleLang() { this.state.lang = this.state.lang === 'th' ? 'en' : 'th'; this.save(); this.render(); },
+
+  go(scr) {
+    if (scr !== 'restaurant') SceneRenderer.stop();
+    this.screen = scr;
+    this.render();
+    window.scrollTo(0, 0);
+  },
+
+  getStage() { let cur = SHOP_STAGES[0]; for (const s of SHOP_STAGES) if (this.state.reputation >= s.repReq) cur = s; return cur; },
+
+  recordPractice(type, id, ok) {
+    const sk = this.state.skills;
+    if (type === 'handwriting') { sk.handwritingCount++; this.state.dailyMission.written++; }
+    else if (type === 'speaking') sk.speakingCount++;
+    else if (type === 'typing') { sk.typingTotal++; if (ok) sk.typingOk++; }
+    else if (type === 'reading') { sk.readingTotal++; if (ok) sk.readingOk++; }
+    this.save();
+  },
+
+  addToSRS(item) {
+    const ex = this.state.srsQueue.find(x => x.jp === item.jp);
+    if (ex) { ex.intervalDays = 0; ex.nextReviewTs = Date.now(); }
+    else this.state.srsQueue.push({ ...item, intervalDays: 0, nextReviewTs: Date.now() });
+    this.save();
+  },
+
+  /* ---------- GENERATE ORDER WITH KANJI/KANA READINGS & VOCAB TAGS ---------- */
+  generateOrder(crowdIds) {
+    const lvl = this.state.level;
+    const unlocked = MENU_ITEMS.filter(m => this.state.unlockedMenu.includes(m.id));
+    const dish1 = unlocked[Math.floor(Math.random() * unlocked.length)];
+    const qty1 = lvl === 'ZERO' ? 1 : (Math.random() < 0.65 ? 1 : 2);
+    const qtyWord = qty1 === 1 ? '一つ' : '二つ';
+    const qtyKana = qty1 === 1 ? 'ひとつ' : 'ふたつ';
+    const qtyRomaji = qty1 === 1 ? 'hitotsu' : 'futatsu';
+
+    const pool = crowdIds && crowdIds.length ? crowdIds : CUSTOMER_IDS;
+    const cust = PIXEL_CHARS[pool[Math.floor(Math.random() * pool.length)]];
+
+    let jp = '', kana = '', romaji = '', th = '', en = '', grammarTip = '';
+    let expectedReplies = [], replyChoices = [];
+    let vocabIds = ['v_' + dish1.id];
+
+    if (lvl === 'ZERO') {
+      jp = `${dish1.jp}を ください！`;
+      kana = `${dish1.kana} を ください！`;
+      romaji = `${dish1.romaji} o kudasai!`;
+      th = `ขอ${dish1.th} 1 ที่ค่ะ/ครับ!`;
+      en = `${dish1.en}, please!`;
+      expectedReplies = ['はいどうぞ', 'いらっしゃいませ', 'ありがとうございます'];
+      replyChoices = [
+        { jp: 'はい、どうぞ！', kana: 'はい、どうぞ！', romaji: 'hai, douzo!', ok: true },
+        { jp: 'さようなら', kana: 'さようなら', romaji: 'sayounara', ok: false },
+        { jp: 'おはようございます', kana: 'おはようございます', romaji: 'ohayou gozaimasu', ok: false }
+      ];
+      vocabIds.push('v_kudasai', 'v_douzo');
+      grammarTip = '「〜をください」 = ขอ...หน่อย, ตอบตอนเสิร์ฟว่า 「はい、どうぞ！」';
+    } else if (lvl === 'N5') {
+      jp = `すみません、${dish1.jp}を${qtyWord}ください。`;
+      kana = `すみません、${dish1.kana}を${qtyKana}ください。`;
+      romaji = `sumimasen, ${dish1.romaji} o ${qtyRomaji} kudasai.`;
+      th = `ขอโทษนะคะ ขอ${dish1.th} ${qty1} ที่ค่ะ`;
+      en = `Excuse me, ${qty1} ${dish1.en}, please.`;
+      expectedReplies = ['かしこまりました', 'はいわかりました', 'はいどうぞ'];
+      replyChoices = [
+        { jp: 'はい、かしこまりました。', kana: 'はい、かしこまりました。', romaji: 'hai, kashikomarimashita.', ok: true },
+        { jp: 'わかりません。', kana: 'わかりません。', romaji: 'wakarimasen.', ok: false },
+        { jp: 'いくらですか。', kana: 'いくらですか。', romaji: 'ikura desu ka.', ok: false }
+      ];
+      vocabIds.push('v_sumimasen', qty1 === 1 ? 'v_hitotsu' : 'v_futatsu', 'v_kudasai', 'v_kashiko');
+      grammarTip = 'คำช่วย を ชี้กรรม และใช้ 一つ(ひとつ)/二つ(ふたつ) นับจำนวน';
+    } else if (lvl === 'N4') {
+      const mods = [
+        { jp: 'ねぎ抜きで、', kana: 'ねぎぬきで、', romaji: 'negi nuki de, ', th: 'ขอไม่ใส่ต้นหอม ', en: 'No green onions, ', vid: 'v_neginuki' },
+        { jp: '辛くしないで、', kana: 'からくしないで、', romaji: 'karaku shinaide, ', th: 'ขอไม่เผ็ด ', en: 'Not spicy, ', vid: 'v_karaku' }
+      ];
+      const m = mods[Math.floor(Math.random() * mods.length)];
+      jp = `${m.jp}${dish1.jp}を${qtyWord}お願いします。`;
+      kana = `${m.kana}${dish1.kana}を${qtyKana}おねがいします。`;
+      romaji = `${m.romaji}${dish1.romaji} o ${qtyRomaji} onegaishimasu.`;
+      th = `${m.th}ขอ${dish1.th} ${qty1} ที่ค่ะ`;
+      en = `${m.en}${qty1} ${dish1.en}, please.`;
+      expectedReplies = ['かしこまりました', '少々お待ちください'];
+      replyChoices = [
+        { jp: 'かしこまりました。少々お待ちください。', kana: 'かしこまりました。しょうしょうおまちください。', romaji: 'kashikomarimashita. shoushou omachi kudasai.', ok: true },
+        { jp: 'もう食べました。', kana: 'もうたべました。', romaji: 'mou tabemashita.', ok: false },
+        { jp: 'どこにありますか。', kana: 'どこにありますか。', romaji: 'doko ni arimasu ka.', ok: false }
+      ];
+      vocabIds.push(m.vid, qty1 === 1 ? 'v_hitotsu' : 'v_futatsu', 'v_kashiko');
+      grammarTip = '「〜抜きで(ぬきで)」 = ไม่ใส่..., 「〜ないで」 = อย่า...';
+    } else if (lvl === 'N3') {
+      jp = `おすすめの${dish1.jp}を${qtyWord}もらえますか？`;
+      kana = `おすすめの${dish1.kana}を${qtyKana}もらえますか？`;
+      romaji = `osusume no ${dish1.romaji} o ${qtyRomaji} moraemasu ka?`;
+      th = `ขอ${dish1.th}เมนูแนะนำ ${qty1} ที่ได้ไหมคะ?`;
+      en = `Could I have ${qty1} of your recommended ${dish1.en}?`;
+      expectedReplies = ['かしこまりました', '少々お待ちください', 'しょうしょうおまちください', 'はいどうぞ'];
+      vocabIds.push('v_osusume', qty1 === 1 ? 'v_hitotsu' : 'v_futatsu', 'v_kashiko');
+      grammarTip = '「おすすめ」 = เมนูแนะนำ, 「〜てもらえますか」 = ขอ...ได้ไหม';
+    } else if (lvl === 'N2') {
+      jp = `恐れ入りますが、${dish1.jp}を${qtyWord}ご用意いただけますでしょうか。`;
+      kana = `おそれいりますが、${dish1.kana}を${qtyKana}ごよういいただけますでしょうか。`;
+      romaji = `osoreirimasu ga, ${dish1.romaji} o ${qtyRomaji} go-youi itadakemasu deshou ka.`;
+      th = `ขอรบกวนหน่อยนะคะ ช่วยจัดเตรียม${dish1.th} ${qty1} ที่ให้ได้ไหมคะ`;
+      en = `Excuse me for troubling you, could you prepare ${qty1} ${dish1.en}?`;
+      expectedReplies = ['かしこまりました', '承知いたしました', 'しょうちいたしました', '少々お待ちくださいませ'];
+      vocabIds.push('v_osore', qty1 === 1 ? 'v_hitotsu' : 'v_futatsu', 'v_kashiko');
+      grammarTip = '「恐れ入りますが(おそれいりますが)」 เป็น Keigo ระดับสูง';
+    } else {
+      jp = `ぜひ自慢の${dish1.jp}に舌鼓を打ちたいのですが、${qtyWord}見繕っていただけますか。`;
+      kana = `ぜひじまんの${dish1.kana}にしたつづみをうちたいのですが、${qtyKana}みつくろっていただけますか。`;
+      romaji = `zehi jiman no ${dish1.romaji} ni shitatsuzumi o uchitai no desu ga, ${qtyRomaji} mitsukurotte itadakemasu ka.`;
+      th = `อยากลิ้มลอง${dish1.th}จานเด็ดของร้านจนต้องชมเปาะ ช่วยจัดให้ ${qty1} ที่ได้ไหมคะ`;
+      en = `I'd love to savor your signature ${dish1.en}—could you prepare ${qty1}?`;
+      expectedReplies = ['かしこまりました', '承知いたしました', '光栄でございます', 'しょうちいたしました'];
+      vocabIds.push('v_shita', qty1 === 1 ? 'v_hitotsu' : 'v_futatsu', 'v_kashiko');
+      grammarTip = '「舌鼓を打つ(したつづみをうつ)」 = เอร็ดอร่อยจนต้องชมเปาะ';
+    }
+
+    if (replyChoices.length) replyChoices.sort(() => Math.random() - 0.5);
+
+    return {
+      customer: cust, targetDish: dish1, targetQty: qty1,
+      jp, kana, romaji, th, en, expectedReplies, replyChoices, grammarTip, vocabIds,
+      useTyping: (lvl === 'N3' || lvl === 'N2' || lvl === 'N1')
+    };
+  },
+
+  startShift() {
+    if (this.state.ingredients < 2) {
+      this.toast(this.state.lang === 'th' ? 'วัตถุดิบหมด! ไปซื้อที่หน้าบริหารร้านก่อนนะ' : 'Low ingredients! Buy more in Manage.');
+      return;
+    }
+    const extra = this.state.upgrades.includes('expand1') ? 1 : 0;
+    const shuffledCrowd = [...CUSTOMER_IDS].sort(() => Math.random() - 0.5).slice(0, 4);
+    this.shift = {
+      active: true, ended: false, customersLeft: 3 + extra,
+      earnedToday: 0, rentPaid: 0, crowd: shuffledCrowd,
+      currentOrder: this.generateOrder(shuffledCrowd),
+      selectedCart: {}, answered: false, selectedReplyIdx: null, typedReply: '', lastResultOk: null,
+      log: [], newlyUnlockedVocab: [], gateChars: [], gatePassed: [], gateActiveIdx: 0
+    };
+    this.render();
+    setTimeout(() => AudioEngine.speak(this.shift.currentOrder.jp), 250);
+  },
+
+  toggleCartDish(dishId) {
+    if (this.shift.answered) return;
+    const cur = this.shift.selectedCart[dishId] || 0;
+    this.shift.selectedCart[dishId] = (cur + 1) % 4;
+    if (this.shift.selectedCart[dishId] === 0) delete this.shift.selectedCart[dishId];
+    this.render();
+  },
+
+  submitOrder() {
+    const ord = this.shift.currentOrder;
+    const isTh = this.state.lang === 'th';
+
+    const cartKeys = Object.keys(this.shift.selectedCart);
+    const dishCorrect = cartKeys.length === 1 && cartKeys[0] === ord.targetDish.id && this.shift.selectedCart[ord.targetDish.id] === ord.targetQty;
+
+    let replyCorrect = false, userReplyText = '';
+    if (ord.useTyping) {
+      const raw = (document.getElementById('jpReplyInput')?.value || '').trim();
+      userReplyText = raw || '-';
+      const conv = romajiToHiragana(raw).replace(/[。、！!？?\s]/g, '');
+      const clean = raw.replace(/[。、！!？?\s]/g, '');
+      replyCorrect = ord.expectedReplies.some(exp => {
+        const ce = exp.replace(/[。、！!？?\s]/g, '');
+        return clean.includes(ce) || conv.includes(ce);
+      });
+      this.recordPractice('typing', ord.jp, replyCorrect);
+    } else {
+      if (this.shift.selectedReplyIdx === null) { this.toast(isTh ? 'เลือกคำตอบภาษาญี่ปุ่นก่อนนะ!' : 'Select a reply!'); return; }
+      const chosen = ord.replyChoices[this.shift.selectedReplyIdx];
+      userReplyText = chosen.jp; replyCorrect = !!chosen.ok;
+    }
+
+    this.recordPractice('reading', ord.targetDish.jp, dishCorrect);
+    this.shift.answered = true;
+    this.state.ingredients = Math.max(0, this.state.ingredients - 1);
+
+    const revBonus = this.state.upgrades.includes('kitchen1') ? 1.15 : 1.0;
+    const repBonus = this.state.upgrades.includes('decor1') ? 2 : 0;
+    const basePrice = Math.round(ord.targetDish.price * ord.targetQty * revBonus);
+    const allOk = dishCorrect && replyCorrect;
+    this.shift.lastResultOk = allOk;
+
+    if (allOk) {
+      this.state.money += basePrice; this.shift.earnedToday += basePrice;
+      this.state.reputation += (8 + repBonus);
+      this.state.relationships[ord.customer.id] = (this.state.relationships[ord.customer.id] || 0) + 1;
+      this.state.dailyMission.served++;
+    } else {
+      const partial = Math.round(basePrice * 0.4);
+      this.state.money += partial; this.shift.earnedToday += partial; this.state.reputation += 2;
+      this.addToSRS({ jp: ord.targetDish.jp, reading: ord.targetDish.kana, th: ord.targetDish.th, en: ord.targetDish.en });
+    }
+
+    this.shift.log.push({
+      customerId: ord.customer.id, customerName: ord.customer.name,
+      jp: ord.jp, kana: ord.kana, romaji: ord.romaji, th: ord.th, en: ord.en,
+      dishEmoji: ord.targetDish.emoji, dishJp: ord.targetDish.jp, dishTh: ord.targetDish.th, dishEn: ord.targetDish.en,
+      qty: ord.targetQty, userReply: userReplyText, expectedReply: ord.expectedReplies[0],
+      grammarTip: ord.grammarTip, vocabIds: ord.vocabIds, ok: allOk
+    });
+
+    this.save(); this.render();
+  },
+
+  nextCustomer() {
+    this.shift.customersLeft--;
+    if (this.shift.customersLeft <= 0) { this.finishShiftAndShowEnding(); return; }
+    this.shift.currentOrder = this.generateOrder(this.shift.crowd);
+    this.shift.selectedCart = {}; this.shift.answered = false;
+    this.shift.selectedReplyIdx = null; this.shift.typedReply = ''; this.shift.lastResultOk = null;
+    this.render();
+    setTimeout(() => AudioEngine.speak(this.shift.currentOrder.jp), 250);
+  },
+
+  finishShiftAndShowEnding() {
+    const stage = this.getStage();
+    const cleanDrop = this.state.upgrades.includes('staff1') ? 6 : 14;
+    this.state.cleanliness = Math.max(20, this.state.cleanliness - cleanDrop);
+    const rent = Math.min(this.state.money, stage.rent);
+    this.state.money -= rent;
+    this.shift.rentPaid = rent;
+    this.shift.active = false;
+    this.shift.ended = true;
+
+    // 1. Unlock Vocabulary encountered during today's shift!
+    const newlyUnlocked = [];
+    this.shift.log.forEach(entry => {
+      (entry.vocabIds || []).forEach(vid => {
+        if (!this.state.unlockedVocab.includes(vid)) {
+          this.state.unlockedVocab.push(vid);
+          newlyUnlocked.push(vid);
+        }
+      });
+    });
+    this.shift.newlyUnlockedVocab = [...new Set(newlyUnlocked)];
+
+    // 2. Assign Daily Writing Gate (1 Hiragana + 1 Katakana + 1 Kanji)
+    const setIdx = (this.state.day - 1) % DAILY_GATE_SETS.length;
+    this.shift.gateChars = DAILY_GATE_SETS[setIdx];
+    this.shift.gatePassed = [];
+    this.shift.gateActiveIdx = 0;
+
+    this.save();
+    this.render();
+    setTimeout(() => AudioEngine.speak('ありがとう！また遊ぼうね。'), 300);
+  },
+
+  onGateCharPassed(char) {
+    if (!this.shift.gatePassed.includes(char)) {
+      this.shift.gatePassed.push(char);
+    }
+    // Auto-advance to next unpassed character
+    const nextIdx = this.shift.gateChars.findIndex(g => !this.shift.gatePassed.includes(g.char));
+    if (nextIdx !== -1) {
+      this.shift.gateActiveIdx = nextIdx;
+      this.toast(this.state.lang === 'th' ? `ผ่านตัว 「${char}」 แล้ว! ไปตัวถัดไปเลย` : `Passed 「${char}」! Next character!`);
+    } else {
+      this.toast(this.state.lang === 'th' ? '🎉 คัดครบทั้ง 3 ตัวแล้ว! กดเริ่มวันใหม่ได้เลย!' : '🎉 All 3 characters completed! Ready for next day!');
+    }
+    this.render();
+  },
+
+  startNextDay() {
+    if (this.shift.gatePassed.length < this.shift.gateChars.length) {
+      this.toast(this.state.lang === 'th' ? 'กรุณาคัดอักษรให้ครบทั้ง 3 ตัวก่อนเริ่มวันใหม่นะ!' : 'Complete all 3 writing characters first!');
+      return;
+    }
+    this.state.day++;
+    this.state.dailyMission = { day: this.state.day, served: 0, targetServe: 3, written: 0, targetWrite: 1, claimed: false };
+    this.shift.ended = false;
+    this.shift.log = [];
+    this.save();
+    this.render();
+  },
+
+  /* ---------- RENDER ROUTER ---------- */
+  render() {
+    const hud = document.getElementById('hudStats');
+    const nav = document.getElementById('navBar');
+    const main = document.getElementById('mainView');
+
+    const inGame = this.state.initialized && !['menu','onboarding','placement'].includes(this.screen);
+    hud.style.display = inGame ? 'flex' : 'none';
+    nav.style.display = inGame ? 'flex' : 'none';
+
+    if (inGame) {
+      document.getElementById('hudDay').textContent = `${this.t('day')} ${this.state.day}`;
+      document.getElementById('hudMoney').textContent = `¥${this.state.money.toLocaleString()}`;
+      document.getElementById('hudRep').textContent = `★ ${this.state.reputation}`;
+      document.getElementById('hudLevel').textContent = this.state.level;
+
+      const navKeys = ['restaurant','writing','lessons','collection','customers','manage','progress','settings'];
+      nav.innerHTML = navKeys.map(k =>
+        `<button class="nav-btn ${this.screen===k?'active':''}" onclick="App.go('${k}')">${this.t('nav.'+k)}</button>`
+      ).join('');
+    }
+
+    switch (this.screen) {
+      case 'menu': main.innerHTML = this.viewMenu(); break;
+      case 'onboarding': main.innerHTML = this.viewOnboarding(); break;
+      case 'placement': main.innerHTML = this.viewPlacement(); break;
+      case 'restaurant':
+        main.innerHTML = this.viewRestaurant();
+        if (!this.shift.ended) {
+          setTimeout(() => SceneRenderer.start(), 30);
+        } else {
+          SceneRenderer.stop();
+          const activeGate = this.shift.gateChars[this.shift.gateActiveIdx];
+          if (activeGate) {
+            setTimeout(() => Handwriting.initCanvas(activeGate.char, (ch) => App.onGateCharPassed(ch)), 30);
+          }
+        }
+        break;
+      case 'writing':
+        main.innerHTML = this.viewWriting();
+        setTimeout(() => Handwriting.initCanvas(Handwriting.char, null), 20);
+        break;
+      case 'lessons': main.innerHTML = this.viewLessons(); break;
+      case 'collection': main.innerHTML = this.viewCollection(); break;
+      case 'customers': main.innerHTML = this.viewCustomers(); break;
+      case 'manage': main.innerHTML = this.viewManage(); break;
+      case 'progress': main.innerHTML = this.viewProgress(); break;
+      case 'settings': main.innerHTML = this.viewSettings(); break;
+    }
+  },
+
+  viewMenu() {
+    const hasSave = this.hasSave();
+    return `
+      <div class="hero-center">
+        <div style="display:flex;justify-content:center;gap:14px;margin-bottom:10px;">
+          ${STAFF_IDS.map(id => `<img src="${PixelArt.getDataUrl(id, 72, true)}" class="pixelated" style="width:72px;height:72px;">`).join('')}
+        </div>
+        <h1 class="hero-title">${this.t('gameTitle')}</h1>
+        <p style="color:var(--ink-muted);font-size:0.96rem;margin-bottom:20px;">${this.t('subtitle')}</p>
+
+        <div class="card card-warm" style="max-width:420px;margin:0 auto 16px;">
+          <div style="font-weight:700;margin-bottom:8px;">${this.t('chooseLang')}</div>
+          <div style="display:flex;gap:10px;justify-content:center;">
+            <button class="btn ${this.state.lang==='th'?'btn-primary':'btn-outline'}" onclick="App.state.lang='th';App.render();">🇹🇭 ภาษาไทย</button>
+            <button class="btn ${this.state.lang==='en'?'btn-primary':'btn-outline'}" onclick="App.state.lang='en';App.render();">🇬🇧 English</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;max-width:340px;margin:0 auto;">
+          ${hasSave ? `<button class="btn btn-success btn-block" onclick="App.go('restaurant')">▶ ${this.t('continueGame')} (Day ${this.state.day} • ${this.state.level})</button>` : ''}
+          <button class="btn btn-primary btn-block" onclick="App.go('onboarding')">✨ ${this.t('newGame')}</button>
+          <label class="btn btn-outline btn-block" style="cursor:pointer;">
+            📂 ${this.t('importSave')}
+            <input type="file" accept=".json" style="display:none;" onchange="App.importJSON(event)">
+          </label>
+        </div>
+      </div>
+    `;
+  },
+
+  viewOnboarding() {
+    const isTh = this.state.lang === 'th', rec = this.placementState.recommended;
+    return `
+      <div style="max-width:860px;margin:0 auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0;">${this.t('chooseLevel')}</h2>
+            <p style="margin:4px 0 0;color:var(--ink-muted);font-size:0.9rem;">${this.t('levelNote')}</p>
+          </div>
+          <button class="btn btn-gold" onclick="App.startPlacement()">📝 ${this.t('takePlacement')}</button>
+        </div>
+        <div class="grid-2">
+          ${LEVELS.map(l => `
+            <div class="card" style="${rec===l.id?'border:2px solid var(--accent-green);background:#f5fcf7;':''}">
+              <div class="card-title">
+                <span>${isTh?l.thName:l.name}</span>
+                ${rec===l.id ? `<span class="tag tag-green">★ ${this.t('recommended')}</span>` : `<span class="tag">${l.id}</span>`}
+              </div>
+              <p style="font-size:0.88rem;color:var(--ink-muted);margin:0 0 8px;">${isTh?l.desc_th:l.desc_en}</p>
+              <div style="background:var(--bg-paper-2);padding:7px 10px;border-radius:8px;font-size:0.86rem;margin-bottom:10px;">${l.preview}</div>
+              <button class="btn btn-primary btn-sm btn-block" onclick="App.startNewWithLevel('${l.id}')">${this.t('startAtLevel')}</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  },
+
+  startPlacement() { this.placementState = { idx: 0, score: 0, recommended: null }; this.go('placement'); },
+  viewPlacement() {
+    const isTh = this.state.lang === 'th', q = PLACEMENT_QUESTIONS[this.placementState.idx];
+    const opts = (!isTh && q.options_en) ? q.options_en : q.options;
+    return `
+      <div class="card" style="max-width:580px;margin:20px auto;">
+        <div class="card-title"><span>📝 ${this.t('takePlacement')}</span><span class="tag">${this.placementState.idx+1}/${PLACEMENT_QUESTIONS.length}</span></div>
+        <h3>${isTh?q.q_th:q.q_en}</h3>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${opts.map((opt, idx) => `<button class="btn btn-outline btn-block" style="justify-content:flex-start;" onclick="App.answerPlacement(${idx})">${idx+1}. ${opt}</button>`).join('')}
+        </div>
+      </div>
+    `;
+  },
+  answerPlacement(choiceIdx) {
+    const q = PLACEMENT_QUESTIONS[this.placementState.idx];
+    if (choiceIdx === q.answer) this.placementState.score += q.levelWeight;
+    this.placementState.idx++;
+    if (this.placementState.idx >= PLACEMENT_QUESTIONS.length) {
+      const s = this.placementState.score;
+      let rec = s>=10?'N1':s>=7?'N2':s>=4?'N3':s>=2?'N4':s>=1?'N5':'ZERO';
+      this.placementState.recommended = rec;
+      this.toast((this.state.lang==='th'?'แนะนำระดับ: ':'Recommended: ') + rec);
+      this.go('onboarding');
+    } else this.render();
+  },
+  startNewWithLevel(lvlId) {
+    const keepLang = this.state.lang;
+    this.state = DEFAULT_STATE();
+    this.state.lang = keepLang; this.state.level = lvlId; this.state.initialized = true;
+    this.save(); this.go('restaurant');
+  },
+
+  /* ---------- VIEW: RESTAURANT (READINGS ON / TRANSLATIONS AT THE END + VOCAB UNLOCK + WRITING GATE) ---------- */
+  viewRestaurant() {
+    const isTh = this.state.lang === 'th';
+
+    // === END OF SHIFT: THE END + TRANSLATIONS + UNLOCKED VOCAB + DAILY WRITING GATE ===
+    if (this.shift.ended) {
+      const gateDoneCount = this.shift.gatePassed.length;
+      const gateTotal = this.shift.gateChars.length;
+      const allGatePassed = gateDoneCount >= gateTotal;
+      const activeGate = this.shift.gateChars[this.shift.gateActiveIdx] || this.shift.gateChars[0];
+
+      return `
+        <div class="ending-banner">
+          <div class="ending-title">THE END</div>
+          <div style="font-size:0.95rem;color:#ffe6a7;margin-bottom:8px;">${this.t('endingHeader')} (DAY ${this.state.day})</div>
+          <div class="ending-cast">
+            ${STAFF_IDS.map(id => `
+              <div class="ending-char-card">
+                <img src="${PixelArt.getDataUrl(id, 68, true)}" class="pixelated" style="width:68px;height:68px;display:block;margin:0 auto;">
+                <div style="font-size:0.78rem;font-weight:700;margin-top:4px;">${PIXEL_CHARS[id].name}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="rpg-dialogue-box" style="max-width:600px;margin:10px auto 0;text-align:left;">
+            <div style="flex:1;">
+              <div class="jp-dialogue">ありがとう！また遊ぼうね。</div>
+              <div style="color:var(--accent-blue);font-weight:700;margin-top:3px;">
+                ${isTh ? '(ขอบคุณนะ! ไว้มาเล่นกันใหม่นะ)' : '(Thank you! Let’s play again!)'}
+              </div>
+            </div>
+            <button class="btn btn-blue btn-sm" onclick="AudioEngine.speak('ありがとう！また遊ぼうね。')">🔊</button>
+          </div>
+          <div style="margin-top:10px;font-size:0.92rem;">
+            💴 ${isTh?'รายได้วันนี้':'Earned'}: <b>+¥${this.shift.earnedToday.toLocaleString()}</b> &nbsp;|&nbsp; 🏠 ${isTh?'ค่าเช่า':'Rent'}: <b>-¥${this.shift.rentPaid.toLocaleString()}</b>
+          </div>
+        </div>
+
+        <!-- 1. NEWLY UNLOCKED VOCABULARY VAULT -->
+        <div class="card" style="background:#fffdf4;border:2px solid var(--accent-gold);">
+          <div class="card-title">
+            <span>🔓 ${isTh?'คลังคำศัพท์ที่ปลดล็อกวันนี้':'Vocabulary Unlocked Today'}</span>
+            <span class="tag tag-gold">${this.state.unlockedVocab.length} / ${VOCAB_VAULT.length} ${isTh?'คำ':'Words'}</span>
+          </div>
+          ${this.shift.newlyUnlockedVocab.length === 0
+            ? `<p style="margin:0;font-size:0.88rem;color:var(--ink-muted);">${isTh?'คำศัพท์ที่เจอวันนี้เคยปลดล็อกในคลังแล้วทั้งหมด (ดูทั้งหมดได้ที่แท็บ 📚 คลังคำศัพท์)':'All words from this shift were already unlocked in your Vocab Vault.'}</p>`
+            : `<div class="grid-2">
+                ${this.shift.newlyUnlockedVocab.map(vid => {
+                  const v = VOCAB_VAULT.find(x => x.id === vid);
+                  if (!v) return '';
+                  return `
+                    <div style="display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #e6cfa3;padding:9px 11px;border-radius:9px;">
+                      <div>
+                        <span class="tag tag-green">NEW!</span> <span class="tag">${v.type}</span>
+                        <div style="font-weight:800;font-size:1.05rem;margin-top:2px;">${v.icon} ${v.jp}</div>
+                        <div style="font-size:0.8rem;color:var(--ink-muted);">${v.kana} • ${v.romaji}</div>
+                        <div style="font-size:0.88rem;color:var(--accent-blue);font-weight:700;">${isTh?v.th:v.en}</div>
+                      </div>
+                      <button class="btn btn-sm btn-blue" onclick="AudioEngine.speak('${v.jp}')">🔊</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>`
+          }
+        </div>
+
+        <!-- 2. FULL TRANSLATION REVIEW -->
+        <div class="card">
+          <div class="card-title"><span>📖 ${isTh?'เฉลยคำแปลบทสนทนาลูกค้าวันนี้':'Today’s Dialogue Translation Review'}</span></div>
+          ${this.shift.log.map((item, idx) => `
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:10px;background:${item.ok?'#f1faf4':'#fff4f4'};border:1px solid ${item.ok?'#a9dfc0':'#f0b8b8'};border-radius:10px;margin-bottom:8px;">
+              <img src="${PixelArt.getDataUrl(item.customerId, 52, false)}" class="pixelated" style="width:52px;height:52px;border-radius:8px;background:#e4edff;border:2px solid #5f82c4;flex-shrink:0;">
+              <div style="flex:1;">
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+                  <b>#${idx+1} ${item.customerName}</b>
+                  <span class="tag ${item.ok?'tag-green':'tag-red'}">${item.ok ? '✓' : '📘'}</span>
+                </div>
+                <div style="font-size:1.02rem;font-weight:800;margin:3px 0;">「${item.jp}」 <button class="btn btn-sm btn-outline" onclick="AudioEngine.speak('${item.jp}')">🔊</button></div>
+                <div style="font-size:0.82rem;color:var(--ink-muted);">📖 ${item.kana} (${item.romaji})</div>
+                <div style="font-size:0.92rem;color:var(--accent-blue);font-weight:700;margin:3px 0;">💬 ${isTh?item.th:item.en}</div>
+                <div style="font-size:0.82rem;">🍽️ ${item.dishEmoji} <b>${item.dishJp} (${isTh?item.dishTh:item.dishEn}) x${item.qty}</b> | 💡 ${item.grammarTip}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- 3. DAILY WRITING GATE TO START NEXT DAY -->
+        <div class="card" style="border:3px solid ${allGatePassed?'var(--accent-green)':'var(--accent-red)'};background:${allGatePassed?'#f2fbf5':'#fffaf8'};">
+          <div class="card-title">
+            <span>${this.t('gateTitle')}</span>
+            <span class="tag ${allGatePassed?'tag-green':'tag-red'}">${gateDoneCount} / ${gateTotal} ${isTh?'ผ่านแล้ว':'Done'}</span>
+          </div>
+          <p style="margin:0 0 12px;font-size:0.88rem;color:var(--ink-muted);">${this.t('gateDesc')}</p>
+
+          <div class="gate-tabs">
+            ${this.shift.gateChars.map((g, idx) => {
+              const passed = this.shift.gatePassed.includes(g.char);
+              const isAct = this.shift.gateActiveIdx === idx;
+              return `
+                <div class="gate-tab ${passed?'passed':''} ${isAct?'active':''}" onclick="App.shift.gateActiveIdx=${idx};App.render();AudioEngine.speak('${g.char}');">
+                  <span class="gate-type-lbl">${isTh?g.type:g.typeEn} ${passed?'✅':''}</span>
+                  <span class="gate-char-big">${g.char}</span>
+                  <span class="gate-type-lbl">${g.romaji}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          ${!allGatePassed && activeGate ? `
+            <div style="text-align:center;margin-bottom:8px;">
+              <b>${isTh?'กำลังคัดตัว':'Now Writing'}: 「${activeGate.char}」 (${activeGate.romaji})</b>
+              <button class="btn btn-sm btn-blue" style="margin-left:6px;" onclick="AudioEngine.speak('${activeGate.char}')">🔊</button>
+            </div>
+            <div class="canvas-container">
+              <canvas id="hwGuideCanvas" width="260" height="260"></canvas>
+              <canvas id="hwDrawCanvas" width="260" height="260"></canvas>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;">
+              <button class="btn btn-sm btn-outline" onclick="Handwriting.clear()">🗑️ Clear</button>
+              <button class="btn btn-sm btn-outline" onclick="Handwriting.undo()">↩️ Undo</button>
+              <button class="btn btn-sm btn-gold" onclick="Handwriting.replayAnimation()">▶ ${isTh?'ดูลำดับขีด':'Animate'}</button>
+              <button class="btn btn-sm btn-success" onclick="Handwriting.evaluate()">✅ ${isTh?'ตรวจลายมือตัวนี้':'Check Character'}</button>
+            </div>
+            <div id="hwFeedback"></div>
+          ` : `
+            <div class="feedback-box fb-ok" style="text-align:center;font-weight:700;">
+              🎉 ${isTh?'คัดอักษร ฮิรางานะ • คาตาคานะ • คันจิ ครบทั้ง 3 ตัวแล้ว!':'All 3 assigned characters completed!'}
+            </div>
+          `}
+
+          <button class="btn ${allGatePassed?'btn-gold':'btn-outline'} btn-block" style="margin-top:14px;font-size:1.05rem;padding:12px;" ${allGatePassed?'':'disabled'} onclick="App.startNextDay()">
+            ${allGatePassed ? `🌅 ${this.t('startNextDay')} (DAY ${this.state.day + 1})` : this.t('gateLockedBtn')}
+          </button>
+        </div>
+      `;
+    }
+
+    // === ACTIVE GAMEPLAY (KANJI/HIRA/KATA READINGS SHOWN, TRANSLATIONS HIDDEN) ===
+    const stage = this.getStage();
+    const story = [...STORY_CHAPTERS].reverse().find(c => this.state.reputation >= c.repReq) || STORY_CHAPTERS[0];
+    const dm = this.state.dailyMission;
+    const dmDone = dm.served >= dm.targetServe && dm.written >= dm.targetWrite;
+    const showRead = this.state.settings.showReadingHelper;
+
+    let html = `
+      <div class="pixel-stage-wrap">
+        <canvas id="restaurantCanvas" width="320" height="180" class="pixelated"></canvas>
+      </div>
+    `;
+
+    if (!this.shift.active) {
+      html += `
+        <div class="rpg-dialogue-box">
+          <div class="rpg-portrait-frame">
+            <img src="${PixelArt.getDataUrl('sakura', 72, true)}" class="pixelated" style="width:72px;height:72px;">
+          </div>
+          <div style="flex:1;">
+            <span class="rpg-nameplate">桜 (Sakura)</span>
+            <div class="jp-dialogue">いらっしゃいませ！今日も頑張ろうね！</div>
+            ${showRead ? `<div class="reading-box"><span class="r-kana">いらっしゃいませ！きょうもがんばろうね！</span><span class="r-romaji">irasshaimase! kyou mo ganbarou ne!</span></div>` : ''}
+            <div style="font-size:0.82rem;color:var(--ink-muted);margin-top:6px;">
+              🏪 ${this.t('stage')} ${stage.stage}: ${isTh?stage.th:stage.en} | 🧹 ${this.state.cleanliness}% | 🥬 ${this.state.ingredients}
+            </div>
+          </div>
+          <button class="btn btn-gold" onclick="App.startShift()">🔔 ${this.t('openShop')}</button>
+        </div>
+      `;
+    } else {
+      const ord = this.shift.currentOrder;
+      html += `
+        <div style="text-align:center;margin-bottom:8px;">
+          <span class="tag tag-blue">📖 ${this.t('noTransBadge')}</span>
+          <span class="tag" style="margin-left:6px;">${isTh?'ลูกค้าที่เหลือ':'Guests left'}: ${this.shift.customersLeft}</span>
+        </div>
+
+        <div class="rpg-dialogue-box">
+          <div class="rpg-portrait-frame">
+            <img src="${PixelArt.getDataUrl(ord.customer.id, 72, false)}" class="pixelated" style="width:72px;height:72px;">
+          </div>
+          <div style="flex:1;width:100%;">
+            <span class="rpg-nameplate">${ord.customer.name}</span>
+            <div class="jp-dialogue">「${ord.jp}」</div>
+            ${showRead ? `
+              <div class="reading-box">
+                <span class="r-kana">📖 ${ord.kana}</span>
+                <span class="r-romaji">🔤 ${ord.romaji}</span>
+              </div>
+            ` : ''}
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+              <button class="btn btn-blue btn-sm" onclick="AudioEngine.speak('${ord.jp}')">${this.t('listen')}</button>
+              <button class="btn btn-outline btn-sm" onclick="AudioEngine.speak('${ord.jp}', true)">${this.t('listenSlow')}</button>
+              <button class="btn btn-outline btn-sm" onclick="App.state.settings.showReadingHelper=!App.state.settings.showReadingHelper;App.save();App.render();">${this.t('toggleReading')}: ${showRead?'ON':'OFF'}</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>🍽️ ${this.t('selectDishHint')}</span></div>
+          <div class="grid-3" style="grid-template-columns:repeat(auto-fill,minmax(122px,1fr));">
+            ${MENU_ITEMS.filter(m => this.state.unlockedMenu.includes(m.id)).map(m => {
+              const q = this.shift.selectedCart[m.id] || 0;
+              return `
+                <div class="food-card ${q>0?'selected':''}" onclick="App.toggleCartDish('${m.id}')">
+                  ${q>0 ? `<div class="food-qty-badge">${q}</div>` : ''}
+                  <div class="food-emoji">${m.emoji}</div>
+                  <div style="font-weight:800;font-size:0.95rem;">${m.jp}</div>
+                  ${showRead ? `<div style="font-size:0.74rem;color:var(--accent-blue);font-weight:700;">${m.kana} (${m.romaji})</div>` : ''}
+                  <div style="font-size:0.75rem;color:var(--accent-green);font-weight:700;">¥${m.price}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border-warm);margin:14px 0;">
+          <div class="card-title"><span>💬 ${this.t('respondHint')}</span></div>
+
+          ${ord.useTyping ? `
+            <input id="jpReplyInput" class="input-box" placeholder="例: かしこまりました / kashikomarimashita" value="${this.shift.typedReply}" oninput="App.onTypeReply(this.value)" ${this.shift.answered?'disabled':''}>
+            <div id="romajiPreview" style="font-size:0.86rem;color:var(--accent-blue);margin-top:5px;font-weight:700;"></div>
+            <div class="vkb-wrap">
+              ${['かしこまりました','承知いたしました','少々お待ちください','はい、どうぞ','ありがとうございます'].map(p =>
+                `<button class="vkb-key" onclick="App.insertPhrase('${p}')">${p}</button>`
+              ).join('')}
+            </div>
+          ` : `
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${ord.replyChoices.map((c, idx) => `
+                <button class="btn ${this.shift.selectedReplyIdx===idx?'btn-primary':'btn-outline'} btn-block" style="justify-content:flex-start;text-align:left;" onclick="if(!App.shift.answered){App.shift.selectedReplyIdx=${idx};App.render();}">
+                  <div>
+                    <div style="font-size:1rem;">${c.jp}</div>
+                    ${showRead ? `<div style="font-size:0.76rem;opacity:0.85;">${c.kana} • ${c.romaji}</div>` : ''}
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          `}
+
+          <div style="margin-top:12px;padding:8px 10px;background:var(--bg-paper-2);border-radius:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+            <span style="font-size:0.85rem;"><b>${this.t('speakPractice')}:</b> 「${ord.expectedReplies[0]}」</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm btn-outline" onclick="AudioEngine.speak('${ord.expectedReplies[0]}')">🔊</button>
+              <button class="btn btn-sm btn-blue" onclick="App.trySpeak('${ord.expectedReplies[0]}')">🎤</button>
+            </div>
+          </div>
+          <div id="speakStatus"></div>
+
+          ${this.shift.answered ? `
+            <div class="feedback-box ${this.shift.lastResultOk?'fb-ok':'fb-info'}">
+              <b>${this.shift.lastResultOk ? '✨ ありがとうございます！(เยี่ยมมาก!)' : '📝 บันทึกไว้ในสรุปคำแปลตอนจบวันแล้ว!'}</b>
+              <div style="font-size:0.84rem;opacity:0.9;">${isTh?'(คำแปลทั้งหมด + คำศัพท์ใหม่จะปลดล็อกเมื่อจบวัน)':'(Translations & new vocabulary unlock at shift end)'}</div>
+            </div>
+          ` : ''}
+
+          <div style="margin-top:12px;">
+            ${!this.shift.answered
+              ? `<button class="btn btn-primary btn-block" onclick="App.submitOrder()">🛎️ ${this.t('serveOrder')}</button>`
+              : `<button class="btn btn-success btn-block" onclick="App.nextCustomer()">${this.shift.customersLeft > 1 ? '➡ ' + this.t('nextCustomer') : '🎬 ' + this.t('endShift')}</button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    html += `
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>📜 ${this.t('storyChapter')}</span><span class="tag tag-gold">Ch.${story.ch}</span></div>
+          <div style="font-weight:800;margin-bottom:4px;">${isTh?story.title_th:story.title_en}</div>
+          <div style="color:var(--accent-red-dark);font-weight:700;">「${story.jp}」 <button class="btn btn-sm btn-outline" onclick="AudioEngine.speak('${story.jp}')">🔊</button></div>
+          ${showRead ? `<div style="font-size:0.8rem;color:var(--ink-muted);margin-top:2px;">📖 ${story.kana}</div>` : ''}
+        </div>
+        <div class="card">
+          <div class="card-title"><span>🎯 ${this.t('dailyMissions')}</span></div>
+          <div style="font-size:0.88rem;margin-bottom:5px;">• ${isTh?'เสิร์ฟลูกค้าสำเร็จ':'Serve customers'}: <b>${dm.served}/${dm.targetServe}</b></div>
+          <div style="font-size:0.88rem;margin-bottom:8px;">• ${isTh?'ฝึกคัดตัวอักษร':'Handwriting'}: <b>${dm.written}/${dm.targetWrite}</b></div>
+          ${dmDone && !dm.claimed
+            ? `<button class="btn btn-gold btn-sm" onclick="App.claimMission()">🎁 +¥1,000 & +10 ★</button>`
+            : `<span class="tag ${dm.claimed?'tag-green':''}">${dm.claimed?'Claimed ✓':'In Progress'}</span>`
+          }
+        </div>
+      </div>
+    `;
+    return html;
+  },
+
+  onTypeReply(val) { this.shift.typedReply = val; const p = document.getElementById('romajiPreview'); if (p) p.textContent = val ? `→ ${romajiToHiragana(val)}` : ''; },
+  insertPhrase(p) { const inp = document.getElementById('jpReplyInput'); if (!inp || this.shift.answered) return; inp.value = p; this.onTypeReply(p); },
+  trySpeak(target) {
+    const box = document.getElementById('speakStatus');
+    if (!AudioEngine.isRecognitionSupported()) {
+      box.innerHTML = `<div class="feedback-box fb-info">${this.t('selfAssess')} <button class="btn btn-sm btn-success" onclick="App.recordPractice('speaking','${target}',true);document.getElementById('speakStatus').innerHTML='';">${this.t('iSaidIt')}</button></div>`;
+      return;
+    }
+    box.innerHTML = `<div class="feedback-box fb-info">🎙️ 「${target}」...</div>`;
+    AudioEngine.listenJapanese(
+      (res) => { this.recordPractice('speaking', target, true); box.innerHTML = `<div class="feedback-box fb-ok">Heard: 「${res[0]}」</div>`; },
+      () => { box.innerHTML = `<div class="feedback-box fb-info">${this.t('selfAssess')} <button class="btn btn-sm btn-success" onclick="App.recordPractice('speaking','${target}',true);document.getElementById('speakStatus').innerHTML='';">${this.t('iSaidIt')}</button></div>`; }
+    );
+  },
+  claimMission() { this.state.dailyMission.claimed = true; this.state.money += 1000; this.state.reputation += 10; this.save(); this.toast('+¥1,000 & +10 ★'); this.render(); },
+
+  /* ---------- VIEW: WRITING PRACTICE ---------- */
+  viewWriting() {
+    const isTh = this.state.lang === 'th', c = Handwriting.char;
+    const renderGrid = (arr) => `<div class="grid-kana">${arr.map(([ch, rom]) => ch ? `<div class="kana-cell ${this.state.masteredChars.includes(ch)?'mastered':''} ${c===ch?'active':''}" onclick="Handwriting.char='${ch}';App.render();AudioEngine.speak('${ch}');"><span class="kana-char">${ch}</span><span class="kana-romaji">${rom}</span></div>` : `<div></div>`).join('')}</div>`;
+    return `
+      <div class="grid-2" style="align-items:start;">
+        <div class="card">
+          <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+            <button class="btn btn-sm ${this.writingTab==='hiragana'?'btn-primary':'btn-outline'}" onclick="App.writingTab='hiragana';App.render();">あ Hiragana</button>
+            <button class="btn btn-sm ${this.writingTab==='katakana'?'btn-primary':'btn-outline'}" onclick="App.writingTab='katakana';App.render();">ア Katakana</button>
+            <button class="btn btn-sm ${this.writingTab==='kanji'?'btn-primary':'btn-outline'}" onclick="App.writingTab='kanji';App.render();">漢 Kanji</button>
+          </div>
+          ${this.writingTab==='hiragana' ? renderGrid(HIRAGANA_BASIC) + '<div style="margin:10px 0 6px;font-weight:700;">Dakuten & Combo</div>' + renderGrid(HIRAGANA_EXTRA) : ''}
+          ${this.writingTab==='katakana' ? renderGrid(KATAKANA_BASIC) + '<div style="margin:10px 0 6px;font-weight:700;">Dakuten & Combo</div>' + renderGrid(KATAKANA_EXTRA) : ''}
+          ${this.writingTab==='kanji' ? `<div class="grid-kana">${KANJI_LIST.map(k => `<div class="kana-cell ${this.state.masteredChars.includes(k.char)?'mastered':''} ${c===k.char?'active':''}" onclick="Handwriting.char='${k.char}';App.render();AudioEngine.speak('${k.char}');"><span class="kana-char">${k.char}</span><span class="kana-romaji">${k.level}</span></div>`).join('')}</div>` : ''}
+        </div>
+        <div class="card" style="position:sticky;top:66px;">
+          <div class="card-title"><span>✍️ ${c}</span><button class="btn btn-blue btn-sm" onclick="AudioEngine.speak('${c}')">🔊</button></div>
+          <div class="canvas-container">
+            <canvas id="hwGuideCanvas" width="260" height="260"></canvas>
+            <canvas id="hwDrawCanvas" width="260" height="260"></canvas>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;">
+            <button class="btn btn-sm btn-outline" onclick="Handwriting.clear()">🗑️ Clear</button>
+            <button class="btn btn-sm btn-outline" onclick="Handwriting.undo()">↩️ Undo</button>
+            <button class="btn btn-sm btn-outline" onclick="Handwriting.mode=Handwriting.mode==='trace'?'free':'trace';Handwriting.redraw();App.render();">${Handwriting.mode==='trace'?'👁️ Trace':'📝 Free'}</button>
+            <button class="btn btn-sm btn-gold" onclick="Handwriting.replayAnimation()">▶ Animate</button>
+          </div>
+          <button class="btn btn-success btn-block" style="margin-top:10px;" onclick="Handwriting.evaluate()">✅ ${isTh?'ตรวจลายมือ':'Check'}</button>
+          <div id="hwFeedback"></div>
+        </div>
+      </div>
+    `;
+  },
+
+  /* ---------- VIEW: LESSONS ---------- */
+  viewLessons() {
+    const isTh = this.state.lang === 'th';
+    return LESSONS_DATA.map(les => {
+      const done = this.state.completedLessons.includes(les.id);
+      return `
+        <div class="card">
+          <div class="card-title"><span><span class="tag tag-red">${les.level}</span> ${isTh?les.title_th:les.title_en}</span>${done?'<span class="tag tag-green">✓</span>':''}</div>
+          <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px;">
+            ${les.items.map(it => `
+              <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg-paper-2);padding:8px 10px;border-radius:8px;">
+                <div><b>${it.jp}</b><div style="font-size:0.8rem;color:var(--ink-muted);">${it.romaji} — ${isTh?it.th:it.en}</div></div>
+                <button class="btn btn-sm btn-blue" onclick="AudioEngine.speak('${it.jp}')">🔊</button>
+              </div>
+            `).join('')}
+          </div>
+          <button class="btn btn-sm ${done?'btn-outline':'btn-success'}" onclick="App.completeLesson('${les.id}')">${done?'Review (+2 ★)':'Complete (+5 ★)'}</button>
+        </div>
+      `;
+    }).join('');
+  },
+  completeLesson(id) {
+    if (!this.state.completedLessons.includes(id)) { this.state.completedLessons.push(id); this.state.reputation += 5; }
+    else this.state.reputation += 2;
+    this.save(); this.toast('Saved!'); this.render();
+  },
+
+  /* ---------- VIEW: UNLOCKABLE VOCABULARY VAULT & GRAMMAR ---------- */
+  viewCollection() {
+    const isTh = this.state.lang === 'th';
+    const unlockedCount = this.state.unlockedVocab.length;
+    return `
+      <div class="card card-warm">
+        <div class="card-title">
+          <span>📚 ${isTh?'คลังคำศัพท์ที่ปลดล็อกแล้ว (Vocab Vault)':'Unlocked Vocabulary Vault'}</span>
+          <span class="tag tag-gold">${unlockedCount} / ${VOCAB_VAULT.length}</span>
+        </div>
+        <div class="progress-wrap" style="margin-bottom:6px;"><div class="progress-fill" style="width:${Math.round((unlockedCount/VOCAB_VAULT.length)*100)}%"></div></div>
+        <div style="font-size:0.84rem;color:var(--ink-muted);">${isTh?'คำศัพท์จะปลดล็อกอัตโนมัติเมื่อคุณเจอและเสิร์ฟให้ลูกค้าจนจบวัน!':'Vocabulary unlocks automatically at the end of each shift when encountered!'}</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>🔓 ${isTh?'คำศัพท์ทั้งหมด':'Vocabulary List'}</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${VOCAB_VAULT.map(v => {
+              const isUnlocked = this.state.unlockedVocab.includes(v.id);
+              if (!isUnlocked) {
+                return `<div class="vocab-locked"><span>🔒 ??? (${v.type})</span><span style="font-size:0.78rem;">${isTh?'ปลดล็อกเมื่อจบวัน':'Unlock after shift'}</span></div>`;
+              }
+              return `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#f7fcf9;border:1px solid #b8e2c8;border-radius:8px;">
+                  <div>
+                    <span class="tag">${v.type}</span> <b>${v.icon} ${v.jp}</b> (${v.kana})
+                    <div style="font-size:0.8rem;color:var(--ink-muted);">${v.romaji} — <b style="color:var(--accent-blue);">${isTh?v.th:v.en}</b></div>
+                  </div>
+                  <button class="btn btn-sm btn-outline" onclick="AudioEngine.speak('${v.jp}')">🔊</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>📐 ${isTh?'ไวยากรณ์ (N5–N1)':'Grammar'}</span></div>
+          ${GRAMMAR_DB.map(g => `<div style="padding:8px 0;border-bottom:1px solid #eee;"><span class="tag tag-blue">${g.level}</span> <b>${g.pattern}</b><div>${isTh?g.th:g.en}</div><div style="font-size:0.84rem;color:var(--accent-red-dark);">例: ${g.ex} <button class="btn btn-sm btn-outline" onclick="AudioEngine.speak('${g.ex}')">🔊</button></div></div>`).join('')}
+        </div>
+      </div>
+    `;
+  },
+
+  /* ---------- VIEW: CAST ---------- */
+  viewCustomers() {
+    const isTh = this.state.lang === 'th';
+    return `
+      <div class="card card-warm">
+        <div class="card-title"><span>⭐ ${isTh?'ตัวละครหลักประจำร้าน (3 พิกเซลหลัก)':'Main Restaurant Trio'}</span></div>
+        <div class="grid-3">
+          ${STAFF_IDS.map(id => `<div class="card" style="text-align:center;margin-bottom:0;"><img src="${PixelArt.getDataUrl(id, 72, true)}" class="pixelated" style="width:72px;height:72px;"><div style="font-weight:800;margin-top:6px;">${PIXEL_CHARS[id].name}</div><span class="tag tag-gold">Main Cast</span></div>`).join('')}
+        </div>
+      </div>
+      <div class="card-title" style="margin:12px 0 8px;"><span>👥 ${isTh?'ลูกค้าสุ่มทั้ง 8 คน':'8 Random Pixel Customers'}</span></div>
+      <div class="grid-2">
+        ${CUSTOMER_IDS.map(id => {
+          const c = PIXEL_CHARS[id], rel = this.state.relationships[id] || 0, fav = MENU_ITEMS.find(m => m.id === c.fav) || MENU_ITEMS[0];
+          return `<div class="card" style="display:flex;gap:12px;align-items:center;"><div class="rpg-portrait-frame" style="width:68px;height:68px;"><img src="${PixelArt.getDataUrl(id, 64, false)}" class="pixelated" style="width:64px;height:64px;"></div><div style="flex:1;"><div style="font-weight:800;">${c.name}</div><span class="tag tag-gold">${isTh?c.style_th:c.style_en}</span><p style="font-size:0.83rem;color:var(--ink-muted);margin:5px 0;">${isTh?c.bio_th:c.bio_en}</p><div style="font-size:0.82rem;">❤️ Lv.${rel} | ${fav.emoji} ${fav.jp}</div></div></div>`;
+        }).join('')}
+      </div>
+    `;
+  },
+
+  /* ---------- VIEW: MANAGE ---------- */
+  viewManage() {
+    const isTh = this.state.lang === 'th', stage = this.getStage(), locked = MENU_ITEMS.filter(m => !this.state.unlockedMenu.includes(m.id));
+    return `
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>🏪 ${isTh?stage.th:stage.en}</span></div>
+          <div style="margin-bottom:10px;">${this.t('cleanliness')}: <b>${this.state.cleanliness}%</b><div class="progress-wrap"><div class="progress-fill" style="width:${this.state.cleanliness}%"></div></div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-success btn-sm" onclick="App.state.cleanliness=100;App.save();App.render();">${this.t('cleanShop')}</button>
+            <button class="btn btn-gold btn-sm" onclick="App.buyIngredients(10,800)">🥬 +10 (¥800)</button>
+            <button class="btn btn-gold btn-sm" onclick="App.buyIngredients(25,1800)">🥬 +25 (¥1,800)</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>🛠️ ${isTh?'อัปเกรดร้าน':'Upgrades'}</span></div>
+          ${UPGRADES.map(u => {
+            const owned = this.state.upgrades.includes(u.id);
+            return `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #eee;"><div><b>${isTh?u.th:u.en}</b><div style="font-size:0.78rem;color:var(--ink-muted);">${isTh?u.desc_th:u.desc_en}</div></div>${owned?'<span class="tag tag-green">✓</span>':`<button class="btn btn-sm btn-primary" onclick="App.buyUpgrade('${u.id}',${u.cost})">¥${u.cost}</button>`}</div>`;
+          }).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>📜 ${isTh?'ปลดล็อกเมนูใหม่':'Unlock Recipes'}</span></div>
+        <div class="grid-3">${locked.map(m => `<div class="food-card" style="cursor:default;"><div class="food-emoji">${m.emoji}</div><b>${m.jp}</b><div style="font-size:0.78rem;margin-bottom:6px;">${m.kana} (${m.romaji})</div><button class="btn btn-sm btn-primary" onclick="App.unlockRecipe('${m.id}',${m.cost})">¥${m.cost}</button></div>`).join('') || 'All unlocked!'}</div>
+      </div>
+    `;
+  },
+  buyIngredients(q, c) { if (this.state.money < c) { this.toast('Not enough ¥'); return; } this.state.money -= c; this.state.ingredients += q; this.save(); this.render(); },
+  buyUpgrade(id, c) { if (this.state.money < c) { this.toast('Not enough ¥'); return; } this.state.money -= c; this.state.upgrades.push(id); this.save(); this.render(); },
+  unlockRecipe(id, c) { if (this.state.money < c) { this.toast('Not enough ¥'); return; } this.state.money -= c; this.state.unlockedMenu.push(id); this.save(); this.render(); },
+
+  /* ---------- VIEW: PROGRESS ---------- */
+  viewProgress() {
+    const isTh = this.state.lang === 'th', sk = this.state.skills, pct = (o, t) => t ? Math.round((o/t)*100) : 0;
+    const due = this.state.srsQueue.filter(x => x.nextReviewTs <= Date.now());
+    return `
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>📊 ${isTh?'พัฒนาการภาษาญี่ปุ่น':'Learning Progress'}</span><span class="tag tag-red">${this.state.level}</span></div>
+          <div>Reading/Listening: <b>${pct(sk.readingOk,sk.readingTotal)}%</b><div class="progress-wrap"><div class="progress-fill" style="width:${pct(sk.readingOk,sk.readingTotal)}%"></div></div></div>
+          <div style="margin-top:8px;">Typing: <b>${pct(sk.typingOk,sk.typingTotal)}%</b><div class="progress-wrap"><div class="progress-fill" style="width:${pct(sk.typingOk,sk.typingTotal)}%"></div></div></div>
+          <div style="margin-top:10px;font-size:0.9rem;">📚 Vocab Unlocked: <b>${this.state.unlockedVocab.length}/${VOCAB_VAULT.length}</b> | ✍️ Mastered Chars: <b>${this.state.masteredChars.length}</b></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>🧠 ${this.t('reviewDue')}</span><span class="tag tag-gold">${due.length}</span></div>
+          ${due.length===0 ? `<p style="color:var(--ink-muted);">${this.t('noReview')}</p>` : due.slice(0,5).map(it => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;background:var(--bg-paper-2);border-radius:8px;margin-bottom:6px;"><div><b>${it.jp}</b> (${it.reading}) — ${isTh?it.th:it.en}</div><div><button class="btn btn-sm btn-blue" onclick="AudioEngine.speak('${it.jp}')">🔊</button> <button class="btn btn-sm btn-success" onclick="App.markSRS('${it.jp}')">✓</button></div></div>`).join('')}
+        </div>
+      </div>
+    `;
+  },
+  markSRS(jp) { const it = this.state.srsQueue.find(x => x.jp === jp); if (it) { it.intervalDays = it.intervalDays===0?1:it.intervalDays*2; it.nextReviewTs = Date.now() + it.intervalDays*86400000; this.save(); this.render(); } },
+
+  /* ---------- VIEW: SETTINGS ---------- */
+  viewSettings() {
+    const isTh = this.state.lang === 'th';
+    return `
+      <div class="card" style="max-width:600px;margin:0 auto;">
+        <div class="card-title"><span>⚙️ ${isTh?'ตั้งค่า':'Settings'}</span></div>
+        <label style="font-weight:700;display:block;margin-bottom:6px;">${isTh?'ระดับความยาก':'Level'}</label>
+        <select class="input-box" style="margin-bottom:12px;" onchange="App.state.level=this.value;App.save();App.toast(App.t('settingsSaved'));App.render();">
+          ${LEVELS.map(l => `<option value="${l.id}" ${this.state.level===l.id?'selected':''}>${l.id} — ${isTh?l.thName:l.name}</option>`).join('')}
+        </select>
+        <label style="display:flex;align-items:center;gap:10px;margin-bottom:14px;cursor:pointer;">
+          <input type="checkbox" ${this.state.settings.showReadingHelper?'checked':''} onchange="App.state.settings.showReadingHelper=this.checked;App.save();">
+          <span>${isTh?'แสดงคำอ่าน คันจิ / ฮิรางานะ / คาตาคานะ ขณะเล่น':'Show Kanji/Kana Readings during play'}</span>
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-blue" onclick="App.exportJSON()">💾 Export JSON</button>
+          <label class="btn btn-outline" style="cursor:pointer;">📂 Import JSON<input type="file" accept=".json" style="display:none;" onchange="App.importJSON(event)"></label>
+          <button class="btn btn-primary" onclick="App.resetSave()">🗑️ Reset Save</button>
+        </div>
+      </div>
+    `;
+  },
+  exportJSON() {
+    const blob = new Blob([JSON.stringify(this.state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `kokoro-v3-day${this.state.day}.json`; a.click();
+    this.toast(this.t('saveExported'));
+  },
+  importJSON(e) {
+    const f = e.target.files?.[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try { const d = JSON.parse(r.result); if (typeof d.day==='number') { this.state = { ...DEFAULT_STATE(), ...d, initialized: true }; this.save(); this.toast(this.t('saveImported')); this.go('restaurant'); } }
+      catch (err) { this.toast('Invalid JSON'); }
+    };
+    r.readAsText(f);
+  },
+  resetSave() { if (!confirm(this.t('saveResetConfirm'))) return; localStorage.removeItem(STORAGE_KEY); this.state = DEFAULT_STATE(); this.go('menu'); }
+};
+
+window.addEventListener('DOMContentLoaded', () => App.init());
+</script>
+</body>
+</html>
